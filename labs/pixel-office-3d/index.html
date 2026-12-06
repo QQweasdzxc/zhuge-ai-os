@@ -1295,8 +1295,10 @@ function connect() {
     // tfApi/tfWorkspace query overrides are removed with it). Render one
     // honest "unavailable" snapshot instead; the office roster/appearance
     // still syncs via OfficeMembers, and the HELM board link stays the
-    // read-only view of record.
-    onData({ now: Date.now(), sessions: [], source: 'retired', sourceNote: TASKS_NA_TEXT, tasksUnavailable: true });
+    // read-only view of record. Deferred like the old async fetch: connect()
+    // runs during script init, and onData -> render() touches bindings
+    // declared below the startup call, so the snapshot must not fire inline.
+    setTimeout(() => onData({ now: Date.now(), sessions: [], source: 'retired', sourceNote: TASKS_NA_TEXT, tasksUnavailable: true }), 0);
     return;
   }
   const es = new EventSource('events');
