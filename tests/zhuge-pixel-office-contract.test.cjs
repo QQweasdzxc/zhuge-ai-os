@@ -10,18 +10,13 @@ test('docs home embeds current 3D office without legacy furnishings overlay', ()
   assert.match(s, /\.\.\/labs\/pixel-office-3d\/index\.html\?source=tf/);
   assert.doesNotMatch(s,/zhuge-office-furnishings/);
   assert.match(s, /lang="zh-TW"/);
-  assert.match(s, /status-classic\.html/);
+  assert.doesNotMatch(s, /status-classic\.html/);
 });
 test('root home immediately embeds the 3D office route', () => {
   const s = text('index.html');
   assert.match(s, /labs\/pixel-office-3d\/index\.html/);
   assert.match(s, /lang="zh-TW"/);
-  assert.match(s, /status-classic\.html/);
-});
-test('classic status preserves original root HTML', () => {
-  assert.match(text('status-classic.html'), /id="tf-projects"/);
-  assert.match(text('docs/status-classic.html'), /id="tf-projects"/);
-  assert.doesNotMatch(text('index.html'), /id="tf-projects"/);
+  assert.doesNotMatch(s, /status-classic\.html/);
 });
 test('project status is structured and identifies source time', () => {
   const v = JSON.parse(text('docs/status/project-status.json'));
@@ -61,7 +56,6 @@ test('OAuth callbacks are routed before Pixel iframe loads', () => {
     assert.ok(source.includes('zhuge-home-router.js"></script>'));
     assert.ok(!source.includes('<script defer src='));
   }
-  assert.ok(text('docs/status-classic.html').includes('const root = new URL("..", current.href);'));
 });
 test('pixel office HUD chrome uses canonical TRQN tokens, preserves semantic colors', () => {
   const hud = text('integrations/habblaud/overrides/client/src/ui/zhuge-hud.css');

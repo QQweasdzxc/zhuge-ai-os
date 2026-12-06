@@ -8,7 +8,6 @@ const ROOT = path.resolve(__dirname, "..");
 const ROOT_FILES = new Set([
   ".nojekyll",
   "index.html",
-  "status-classic.html",
   "version.json",
   "googlea760c88b64a73d97.html",
   "manifest.webmanifest"
@@ -20,8 +19,6 @@ const ROUTE_ROOTS = new Set([
 ]);
 const EXCLUDED_RUNTIME_PATHS = [
   /^labs\/investment\/(?:docs|test|tests)(?:\/|$)/,
-  /^labs\/taskflow\/(?:docs|overrides|patches|sql|tests)(?:\/|$)/,
-  /^labs\/taskflow\/(?:Dockerfile(?:\..*)?|build-dev-(?:entry|shell)\.mjs|[^/]+\.md)$/
 ];
 
 function isInRoot(candidate) {

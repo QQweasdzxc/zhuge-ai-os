@@ -28,15 +28,11 @@ for (const viewport of [
     assert.equal(frameSrc.searchParams.get("source"), "tf", "root embed keeps TF mode");
     assert.equal(await page.locator(".zgf-rack").count(), 0, "root candidate is de-decorated: no furnishings overlay");
     const origin = new URL(page.url()).origin;
-    assert.equal(await page.locator("#pixel-fallback a").getAttribute("href"), "./status-classic.html", "classic report fallback preserved");
-    // CI cold start: first-viewport WebGL shader compile can exceed 5s. The
-    // assertion is about the eventual hidden state, not render speed.
-    await page.waitForFunction(() => document.getElementById("pixel-fallback").hidden === true, null, { timeout: 20000 });
     assert.equal(await page.locator('script[src="./assets/zhuge-home-router.js"]').count(), 1, "home router preserved");
     const loginUrl = new URL("/modules/worklog/?app=1&workspace=dashboard&officeReturn=1", origin);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
-    await page.addScriptTag({ path: path.join(root, "labs/taskflow/taskflow-post-login.js") });
+    await page.addScriptTag({ path: path.join(root, "modules/worklog/vendor/taskflow-post-login.js") });
     const result = await page.evaluate(({ loginHref }) => {
       const helper = window.ZhugeTaskFlowPostLogin;
       const values = new Map();
@@ -73,8 +69,6 @@ for (const viewport of [
     assert.equal(docsFrameSrc.pathname, "/labs/pixel-office-3d/index.html", "docs embeds the current office");
     assert.equal(docsFrameSrc.searchParams.get("source"), "tf", "docs keeps TF mode");
     assert.equal(await page.locator(".zgf-rack").count(), 0, "docs does not recreate legacy furnishings");
-    assert.equal(await page.locator("#pixel-fallback a").getAttribute("href"), "./status-classic.html", "docs classic report remains linked");
-    await page.waitForFunction(() => document.getElementById("pixel-fallback").hidden === true, null, { timeout: 20000 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "docs wrapper stays within viewport");
     assert.deepEqual(errors, [], "docs and root stay free of page errors");
     await page.screenshot({ path: path.join(outputDir, `docs-office-${viewport.width}x${viewport.height}.png`) });

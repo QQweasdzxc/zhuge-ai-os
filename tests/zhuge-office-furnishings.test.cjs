@@ -4,25 +4,23 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const root = require("node:path").resolve(__dirname, "..");
 const read = file => fs.readFileSync(require("node:path").join(root, file), "utf8");
-test("docs home keeps P1 furniture overlay on original Habblaud with correct relative paths", () => {
+test("docs home embeds the 3D office without the legacy furnishings overlay", () => {
   const s = read("docs/index.html");
-  assert.match(s, /pixel-office\/index\.html/);
-  assert.match(s, /zhuge-office-furnishings\.js/);
-  assert.match(s, /zhuge-office-furnishings\.css/);
-  assert.match(s, /status-classic\.html/);
-  assert.match(s, /src="\.\.\/assets\/zhuge-office-furnishings\.js"/);
+  assert.match(s, /\.\.\/labs\/pixel-office-3d\/index\.html\?source=tf/);
+  assert.doesNotMatch(s, /zhuge-office-furnishings\.js/);
+  assert.doesNotMatch(s, /zhuge-office-furnishings\.css/);
+  assert.doesNotMatch(s, /status-classic\.html/);
 });
 test("root home embeds the 3D office entry, not the 2D furnishings world", () => {
   const s = read("index.html");
   assert.match(s, /labs\/pixel-office-3d\/index\.html/);
-  assert.match(s, /status-classic\.html/);
+  assert.doesNotMatch(s, /status-classic\.html/);
   assert.doesNotMatch(s, /pixel-office\/index\.html/);
   assert.doesNotMatch(s, /zhuge-office-furnishings\.js/);
   assert.doesNotMatch(s, /zhuge-office-furnishings\.css/);
 });
 test("P1 works point to real published locations, placeholders cannot fake links", () => {
   const s = read("assets/zhuge-office-furnishings.js");
-  assert.ok(s.includes('new URL("labs/taskflow/", siteRoot)'));
   assert.match(s, /officeReturn=1/);
   assert.match(s, /if \(key !== "login"\) element\.target = "_blank"/);
   for (const path of ["modules/worklog/", "modules/investment/", "modules/labs/"]) assert.ok(s.includes(path));

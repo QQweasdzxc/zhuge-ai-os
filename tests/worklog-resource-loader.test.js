@@ -19,7 +19,7 @@ function readArray(name) {
 
 const APP_STYLES = readArray("appStyles");
 const RUNTIME_FILES = readArray("runtimeFiles");
-const TASKFLOW_POST_LOGIN_INDEX = RUNTIME_FILES.indexOf("../../labs/taskflow/taskflow-post-login.js");
+const TASKFLOW_POST_LOGIN_INDEX = RUNTIME_FILES.indexOf("./vendor/taskflow-post-login.js");
 const WORKLOG_APP_INDEX = RUNTIME_FILES.indexOf("worklog-app.js");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

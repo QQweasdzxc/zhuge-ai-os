@@ -23,7 +23,7 @@ let authVerificationFailed = false;
 // render the initialization error surface instead of a misleading
 // "cannot confirm login" state.
 let worklogRuntimeInitError = "";
-// Mirrors VERIFY_FAIL_KEY in labs/taskflow/pages-client/login-return.mjs:
+// Mirrors VERIFY_FAIL_KEY in modules/worklog/vendor/login-return.mjs:
 // set while a preserved session is unverified so the return monitor pauses.
 const AUTH_VERIFICATION_FAILED_KEY = "zhuge_ai_os_auth_verification_failed_v1";
 function markAuthVerified() {

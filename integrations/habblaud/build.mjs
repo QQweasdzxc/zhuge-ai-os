@@ -287,5 +287,4 @@ for (const route of ['status', 'docs/status']) {
 }
 fs.mkdirSync(path.join(OUTPUT, 'docs'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'docs/index.html'), path.join(OUTPUT, 'docs/index.html'));
-fs.copyFileSync(path.join(ROOT, 'docs/status-classic.html'), path.join(OUTPUT, 'docs/status-classic.html'));
 console.log(JSON.stringify({ result: 'PIXEL_ARTIFACT_READY', upstreamSha: sha, output: OUTPUT, routes: ['/', '/docs/index.html'], staticPollMs: 15000 }));

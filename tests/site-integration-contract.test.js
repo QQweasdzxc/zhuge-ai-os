@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const helper = require("../labs/taskflow/taskflow-post-login.js");
+const helper = require("../modules/worklog/vendor/taskflow-post-login.js");
 
 const ROOT = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(ROOT, file), "utf8");
