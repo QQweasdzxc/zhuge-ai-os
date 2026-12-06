@@ -1,4 +1,4 @@
-name: P0 TaskFlow Home and Curated Pages
+name: P0 Home and Curated Pages
 
 on:
   workflow_dispatch:
@@ -30,10 +30,8 @@ jobs:
           fetch-depth: 2
       - name: Check patch whitespace
         run: git diff HEAD^ HEAD --check
-      - name: Verify TaskFlow overlays fail closed
-        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s labs/taskflow/tests -v
       - name: Verify navigation and P0 entry routes
-        run: node --test tests/shared-navigation.test.js tests/taskflow-entry.test.js tests/taskflow-cli-sso.test.js
+        run: node --test tests/shared-navigation.test.js
 
   erp-cutover-contract:
     name: ERP paired cutover contracts
@@ -48,42 +46,6 @@ jobs:
           node --test tests/erp-cutover/*.test.cjs tests/zg-erp-inbound-account.test.cjs tests/zg-erp-inbound-result-check.test.cjs tests/zg-erp-inbound-custody.test.cjs tests/zg-erp-inbound-bridge-format.test.cjs tests/zg-erp-inbound-preflight.test.cjs tests/zg-erp-inbound-limits.test.cjs
           node tests/zg-erp-intake.cjs
           node --test tests/erp-crossflow/*.test.mjs
-
-  backend-image:
-    name: TaskFlow backend build parity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build TaskFlow backend from repository-root context
-        shell: bash
-        run: |
-          set -o pipefail
-          docker build --pull --progress=plain \
-            -f labs/taskflow/Dockerfile.backend \
-            -t taskflow-multica-backend:parity . 2>&1 | tee /tmp/taskflow-backend-build.log
-          if grep -Eiq 'git clone https://github.com/multica-ai/multica([.]git)?' /tmp/taskflow-backend-build.log; then
-            echo "Unexpected Multica application-source clone in backend build log" >&2
-            exit 1
-          fi
-          grep -F "TASKFLOW_SOURCE_MODE=vendored SHA=8db6cfe19ae6fd5c35ec71bd8fea42a3ef3861ec; upstream application source clone=disabled" /tmp/taskflow-backend-build.log
-
-  web-image:
-    name: TaskFlow web build parity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build TaskFlow web from repository-root context
-        shell: bash
-        run: |
-          set -o pipefail
-          docker build --pull --progress=plain \
-            -f labs/taskflow/Dockerfile.web \
-            -t taskflow-multica-web:parity . 2>&1 | tee /tmp/taskflow-web-build.log
-          if grep -Eiq 'git clone https://github.com/multica-ai/multica([.]git)?' /tmp/taskflow-web-build.log; then
-            echo "Unexpected Multica application-source clone in web build log" >&2
-            exit 1
-          fi
-          grep -F "TASKFLOW_SOURCE_MODE=vendored SHA=8db6cfe19ae6fd5c35ec71bd8fea42a3ef3861ec; upstream application source clone=disabled" /tmp/taskflow-web-build.log
 
   browser:
     name: Chromium desktop and mobile browser regression
@@ -383,8 +345,6 @@ jobs:
     if: startsWith(github.ref, 'refs/heads/review/p0-home-apps-pages-20261015')
     needs:
       - overlay-contract
-      - backend-image
-      - web-image
       - browser
       - pages-artifact
     runs-on: ubuntu-latest
@@ -420,8 +380,6 @@ jobs:
     needs:
       - overlay-contract
       - erp-cutover-contract
-      - backend-image
-      - web-image
       - browser
       - pages-artifact
     runs-on: ubuntu-latest
