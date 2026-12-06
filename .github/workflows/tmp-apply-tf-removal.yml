@@ -31,10 +31,9 @@ jobs:
           cat .cleanup-payload.1.b64 .cleanup-payload.2.b64 .cleanup-payload.3.b64 | base64 -d > /tmp/cleanup.tar.gz
           git rm -r -q --ignore-unmatch labs/taskflow labs/multica third_party/multica labs/cloud-handoff
           git rm -q --ignore-unmatch .gitattributes status-classic.html docs/status-classic.html tools/taskflow-pages-feasibility.js tests/navigation-login-return-browser.test.js tests/pixel-office-3d-embedded-auth.test.js tests/pages-public-home-routing.test.js
-          git rm -q --ignore-unmatch .github/workflows/taskflow-*.yml
           git rm -q --ignore-unmatch tests/taskflow-*
-          git rm -q --ignore-unmatch .github/workflows/tmp-apply-tf-removal.yml .cleanup-payload.1.b64 .cleanup-payload.2.b64 .cleanup-payload.3.b64
-          tar xzf /tmp/cleanup.tar.gz -C "$GITHUB_WORKSPACE" --strip-components=1
+          git rm -q --ignore-unmatch .cleanup-payload.1.b64 .cleanup-payload.2.b64 .cleanup-payload.3.b64
+          tar xzf /tmp/cleanup.tar.gz -C "$GITHUB_WORKSPACE" --strip-components=1 --exclude='files/.github*'
           git add -A
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
