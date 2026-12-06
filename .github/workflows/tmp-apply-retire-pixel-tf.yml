@@ -1,0 +1,46 @@
+name: tmp-apply-retire-pixel-tf
+on:
+  push:
+    branches:
+      - fix/retire-pixel-office-tf-card
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.repository == 'QQweasdzxc/zhuge-ai-os'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/retire-pixel-office-tf-card
+      - name: Guard
+        id: guard
+        run: |
+          if grep -q "zhuge-taskflow-api.onrender.com" labs/pixel-office-3d/index.html; then
+            echo "applied=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "applied=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Apply pixel-office TF source retirement
+        if: steps.guard.outputs.applied == 'no'
+        run: |
+          set -euo pipefail
+          echo 'ZGlmZiAtLWdpdCBhL2xhYnMvcGl4ZWwtb2ZmaWNlLTNkL2luZGV4Lmh0bWwgYi9sYWJzL3BpeGVsLW9mZmljZS0zZC9pbmRleC5odG1sCmluZGV4IDA1YjFjNmZhZC4uNjA1MzVlOGUyIDEwMDY0NAotLS0gYS9sYWJzL3BpeGVsLW9mZmljZS0zZC9pbmRleC5odG1sCisrKyBiL2xhYnMvcGl4ZWwtb2ZmaWNlLTNkL2luZGV4Lmh0bWwKQEAgLTk0MCw3ICs5NDAsNyBAQCBmdW5jdGlvbiB2aXNpYmxlKCkgewogfQogCiBjb25zdCB0YXNrc05BID0gKCkgPT4gISEoVEZfTU9ERSAmJiBzdGF0ZS5kYXRhICYmIHN0YXRlLmRhdGEudGFza3NVbmF2YWlsYWJsZSk7Ci1jb25zdCBUQVNLU19OQV9URVhUID0gJ+S7u+WLmeizh+aWmeaaq+aZguWPluS4jeWIsO+8jOmAmeS4jeS7o+ihqOaykuacieS7u+WLmeOAgic7Citjb25zdCBUQVNLU19OQV9URVhUID0gJ+S7u+WLmeacjeWLmeW3sumAgOW9ue+8jOS4jeWGjemhr+ekuuS7u+WLmeOAgic7CiBmdW5jdGlvbiByZW5kZXIoKSB7CiAgIGNvbnN0IG5vdyA9IERhdGUubm93KCkgLSBzdGF0ZS5za2V3OwogICBjb25zdCBsaXN0ID0gdmlzaWJsZSgpOwpAQCAtMTI5MCwzMCArMTI5MCwxMyBAQCB3aW5kb3cuemh1Z2VPcGVuVGZCb2FyZCA9IGZ1bmN0aW9uICgpIHsKIGZ1bmN0aW9uIGNvbm5lY3QoKSB7CiAgIGNvbnN0IGNvbm4gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY29ubicpOwogICBpZiAoVEZfTU9ERSkgewotICAgIC8vIFNhbWUtb3JpZ2luIFRGIHN1cHBseTogZXhpc3RpbmcgL2FwaS96aHVnZS8qICsgY29va2llIHNlc3Npb24gZ2F0ZS4KLSAgICAvLyBGYWlsLWNsb3NlZDogYXV0aC90cmFuc3BvcnQgZXJyb3JzIG5ldmVyIGZhbGwgYmFjayB0byBkZW1vIGRhdGEuCi0gICAgLy8gRW1iZWRkZWQ6IHRoZSBsb2dpbiBiYW5uZXIncyB0YXJnZXQ9X3RvcCBsaW5rIHdvdWxkIG5hdmlnYXRlIHRoZSBob3N0Ci0gICAgLy8gVGFza0Zsb3cgdGFiIGF3YXksIHNvIHRoZSBiYW5uZXIgb25seSBhcHBlYXJzIG9uY2UgYSBkZWxpdmVyZWQgdG9rZW4KLSAgICAvLyB3YXMgYWN0dWFsbHkgcmVqZWN0ZWQgKG5vdCB3aGlsZSB0aGUgaGFuZHNoYWtlIGlzIGluIGZsaWdodCkuCi0gICAgY29uc3QgdGZTdGFydGVkID0gd2luZG93LnN0YXJ0VGZTb3VyY2UoewotICAgICAgaW50ZXJ2YWxTZWM6IDM2MDAsCi0gICAgICBhcGlCYXNlOiBQQUdFX1FVRVJZLmdldCgndGZBcGknKSB8fCAnaHR0cHM6Ly96aHVnZS10YXNrZmxvdy1hcGkub25yZW5kZXIuY29tJywKLSAgICAgIHdvcmtzcGFjZTogUEFHRV9RVUVSWS5nZXQoJ3RmV29ya3NwYWNlJykgfHwgJ3podWdlLWxhYi1hYzVhZmNjNycsCi0gICAgICBnZXRFbWJlZGRlZEp3dDogKCkgPT4gZW1iZWRkZWRBdXRoQ3RsLmdldFRva2VuKCksCi0gICAgICBhdXRoQ3RsOiBlbWJlZGRlZEF1dGhDdGwsCi0gICAgICBoYXNTbmFwc2hvdDogKCkgPT4gISFzdGF0ZS5sb2FkZWQsCi0gICAgICBvbkRhdGEsCi0gICAgICBvblN0YXRlOiAoeyBhdXRoLCBlcnJvciB9KSA9PiB7Ci0gICAgICAgIGNvbnN0IGJhciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0ZkF1dGgnKTsKLSAgICAgICAgYmFyLmhpZGRlbiA9ICFhdXRoIHx8IChlbWJlZGRlZFBhcmVudCAmJiAhZW1iZWRkZWRBdXRoQ3RsLmdldFRva2VuKCkpOwotICAgICAgICBpZiAoZW1iZWRkZWRQYXJlbnQgJiYgYXV0aCAmJiBlbWJlZGRlZEF1dGhDdGwuZ2V0VG9rZW4oKSkgewotICAgICAgICAgIGJhci50ZXh0Q29udGVudCA9ICflhafltYzmjojmrIrlt7LlpLHmlYjvvIzoq4vmlLblkIjlvozph43mlrDplovllZ/ovqblhazlrqTpnaLmnb/jgIInOwotICAgICAgICB9Ci0gICAgICAgIHBvc2l0aW9uVGZBdXRoKCk7Ci0gICAgICAgIGNvbm4uY2xhc3NMaXN0LnRvZ2dsZSgnb24nLCAhIWVycm9yKTsKLSAgICAgIH0sCi0gICAgfSk7Ci0gICAgdGZTb3VyY2VLaWNrID0gdGZTdGFydGVkICYmIHR5cGVvZiB0ZlN0YXJ0ZWQua2ljayA9PT0gJ2Z1bmN0aW9uJyA/IHRmU3RhcnRlZC5raWNrIDogbnVsbDsKKyAgICAvLyBUYXNrRmxvdyByZXRpcmVkIDIwMjYtMTI6IHRoZSB0YXNrIEFQSSBpcyBnb25lIGZvciBnb29kLCBzbyB0aGUgY2FyZAorICAgIC8vIG5vIGxvbmdlciBwb2xscyBhbnkgdGFzayBzb3VyY2UgKHRoZSBvbGQgaG91cmx5IHBvbGxlciBhbmQgaXRzCisgICAgLy8gdGZBcGkvdGZXb3Jrc3BhY2UgcXVlcnkgb3ZlcnJpZGVzIGFyZSByZW1vdmVkIHdpdGggaXQpLiBSZW5kZXIgb25lCisgICAgLy8gaG9uZXN0ICJ1bmF2YWlsYWJsZSIgc25hcHNob3QgaW5zdGVhZDsgdGhlIG9mZmljZSByb3N0ZXIvYXBwZWFyYW5jZQorICAgIC8vIHN0aWxsIHN5bmNzIHZpYSBPZmZpY2VNZW1iZXJzLCBhbmQgdGhlIEhFTE0gYm9hcmQgbGluayBzdGF5cyB0aGUKKyAgICAvLyByZWFkLW9ubHkgdmlldyBvZiByZWNvcmQuCisgICAgb25EYXRhKHsgbm93OiBEYXRlLm5vdygpLCBzZXNzaW9uczogW10sIHNvdXJjZTogJ3JldGlyZWQnLCBzb3VyY2VOb3RlOiBUQVNLU19OQV9URVhULCB0YXNrc1VuYXZhaWxhYmxlOiB0cnVlIH0pOwogICAgIHJldHVybjsKICAgfQogICBjb25zdCBlcyA9IG5ldyBFdmVudFNvdXJjZSgnZXZlbnRzJyk7CmRpZmYgLS1naXQgYS90ZXN0cy9waXhlbC1vZmZpY2UtdGYtdW5hdmFpbGFibGUudGVzdC5qcyBiL3Rlc3RzL3BpeGVsLW9mZmljZS10Zi11bmF2YWlsYWJsZS50ZXN0LmpzCmluZGV4IDc3ZDU5NzVhMi4uNmMyZjBjY2IyIDEwMDY0NAotLS0gYS90ZXN0cy9waXhlbC1vZmZpY2UtdGYtdW5hdmFpbGFibGUudGVzdC5qcworKysgYi90ZXN0cy9waXhlbC1vZmZpY2UtdGYtdW5hdmFpbGFibGUudGVzdC5qcwpAQCAtODMsOSArODMsMTEgQEAgdGVzdCgncmVxdWVzdCBjYWRlbmNlIHVuY2hhbmdlZDogb25lIHBvbGwgcGVyIHN0YXJ0LCBubyByZXRyeSBsb29wIG9uIGZhaWx1cmUnLAogICBwLnN0b3AoKTsgZGVsZXRlIGdsb2JhbFRoaXMud2luZG93OwogfSk7CiAKLXRlc3QoJ2luZGV4IHdpcmluZzogdW5hdmFpbGFibGUgdGV4dC9kYXNoIHNob3duLCBub3RlIHJlbmRlcmVkIGFzIGVzY2FwZWQgdGV4dCwgaGFzU25hcHNob3QgcGFzc2VkJywgKCkgPT4gewotICBhc3NlcnQubWF0Y2goSU5ERVgsIC9oYXNTbmFwc2hvdDogXChcKSA9PiAhIXN0YXRlXC5sb2FkZWQvKTsKLSAgYXNzZXJ0Lm1hdGNoKElOREVYLCAvVEFTS1NfTkFfVEVYVCA9ICfku7vli5nos4fmlpnmmqvmmYLlj5bkuI3liLDvvIzpgJnkuI3ku6PooajmspLmnInku7vli5njgIInLyk7Cit0ZXN0KCdpbmRleCB3aXJpbmc6IHJldGlyZWQgY2FyZCByZW5kZXJzIG9uZSB1bmF2YWlsYWJsZSBzbmFwc2hvdCwgbm90ZSByZW5kZXJlZCBhcyBlc2NhcGVkIHRleHQnLCAoKSA9PiB7CisgIGFzc2VydC5tYXRjaChJTkRFWCwgL3NvdXJjZTogJ3JldGlyZWQnLyk7CisgIGFzc2VydC5tYXRjaChJTkRFWCwgL3Rhc2tzVW5hdmFpbGFibGU6IHRydWUvKTsKKyAgYXNzZXJ0LmRvZXNOb3RNYXRjaChJTkRFWCwgL3podWdlLXRhc2tmbG93LWFwaVwub25yZW5kZXJcLmNvbS8pOworICBhc3NlcnQubWF0Y2goSU5ERVgsIC9UQVNLU19OQV9URVhUID0gJ+S7u+WLmeacjeWLmeW3sumAgOW9ue+8jOS4jeWGjemhr+ekuuS7u+WLmeOAgicvKTsKICAgYXNzZXJ0Lm1hdGNoKElOREVYLCAvdGFza3NOQVwoXCkgXD8gJ+KAlCcgOiBuLyk7CiAgIGFzc2VydC5tYXRjaChJTkRFWCwgL3NiXC5pbm5lckhUTUwgPSBgPGI+XCRce2VzY1woc3RhdGVcLmRhdGFcLnNvdXJjZU5vdGVcKVx9PFwvYj5gLyk7CiAgIGFzc2VydC5lcXVhbCgoSU5ERVgubWF0Y2goL2VzY1woVEFTS1NfTkFfVEVYVFwpL2cpIHx8IFtdKS5sZW5ndGggPj0gMSwgdHJ1ZSk7Cg==' | base64 -d > /tmp/change.diff
+          git apply /tmp/change.diff
+          git rm -q .github/workflows/tmp-apply-retire-pixel-tf.yml
+          git add -A
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm 'chore: 退役主站像素辦公室卡片的 TaskFlow 任務來源
+
+          TF 服務已退役，卡片不再每小時輪詢已關閉的任務 API，
+          改為直接呈現一次性的誠實停用狀態。移除 tfApi/tfWorkspace
+          查詢參數覆寫與失效的預設 API 位址；名單外觀同步與 HELM
+          唯讀看板連結不受影響。'
+          git push origin fix/retire-pixel-office-tf-card
+      - name: Verify retirement
+        run: |
+          ! grep -q "zhuge-taskflow-api.onrender.com" labs/pixel-office-3d/index.html
+          grep -q "source: 'retired'" labs/pixel-office-3d/index.html
+          test ! -e .github/workflows/tmp-apply-retire-pixel-tf.yml
+          node --test tests/pixel-office-tf-unavailable.test.js tests/zhuge-pixel-office-contract.test.cjs tests/zhuge-office-furnishings.test.cjs
