@@ -23,10 +23,8 @@ jobs:
           git fetch --no-tags origin main
           git diff --check origin/main...HEAD
           node tools/release-governance.js preflight
-      - name: Verify native TaskFlow overlay and fail-closed dispatch
-        run: |
-          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s labs/taskflow/tests -v
-          node --test tests/shared-navigation.test.js tests/taskflow-entry.test.js tests/taskflow-cli-sso.test.js
+      - name: Verify navigation routes
+        run: node --test tests/shared-navigation.test.js
       - uses: actions/setup-node@v4
         with:
           node-version: 24

@@ -120,7 +120,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
           export BROWSER_EXECUTABLE="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
-          node --test tests/release-consistency.test.js tests/taskflow-entry.test.js
+          node --test tests/release-consistency.test.js
           npm run test:browser
       - name: Independent clean exact-SHA source checkout for governance packager
         uses: actions/checkout@v4

@@ -284,9 +284,6 @@ export function mountZhugeHud(status: ZhugeProjectStatus, live = false): void {
     if (panel) panel.hidden = false;
   });
   const source = el('span', (live ? 'CLI 即時 + ' : '') + (fresh ? '狀態快照' : '過期狀態快照'));
-  const classic = el('a', '經典報表');
-  (classic as HTMLAnchorElement).href = new URL('../status-classic.html', location.href).href;
-  (classic as HTMLAnchorElement).target = '_top';
   // Keep the native HUD actions, but let phone users explore the scene before opening engineering details.
   // Preserve open state when the read-only snapshot refreshes every 15 seconds.
   const menu = el('button', bar.dataset.open === 'true' ? '收合' : '☰') as HTMLButtonElement;
@@ -301,5 +298,5 @@ export function mountZhugeHud(status: ZhugeProjectStatus, live = false): void {
     menu.setAttribute('aria-label', bar.dataset.open === 'true' ? '收合辦公室資訊' : '展開辦公室資訊');
     menu.setAttribute('aria-expanded', String(bar.dataset.open === 'true'));
   });
-  bar.append(dot, title, phase, milestone, blocked, project, roster, weather, source, classic, menu);
+  bar.append(dot, title, phase, milestone, blocked, project, roster, weather, source, menu);
 }

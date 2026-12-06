@@ -48,19 +48,20 @@ function htmlFiles(directory, prefix = "") {
   return files;
 }
 
-test("curated Pages publishes Pixel homepage and retained authenticated TaskFlow classic route", () => {
+test("curated Pages publishes Pixel homepage after TaskFlow retirement", () => {
   const required = [
     "index.html", "version.json", ".nojekyll", "googlea760c88b64a73d97.html",
     "manifest.webmanifest", "shared/assets/icons/tron-app-icon-32.png",
     "shared/assets/icons/tron-app-icon-180.png", "shared/assets/icons/tron-app-icon-192.png",
     "shared/assets/icons/tron-app-icon-512.png",
-    "labs/taskflow/index.html", "labs/taskflow/runtime-config.js", "labs/taskflow/cli-sso.js",
+    "modules/worklog/vendor/cli-sso.js", "modules/worklog/vendor/taskflow-post-login.js",
+    "modules/worklog/vendor/login-return.mjs",
     "modules/worklog/index.html", "modules/investment/index.html", "app/dashboard/index.html",
     "app/Board/ai/index.html", "app/Board/worktodo/index.html",
     "app/Board/procurement/index.html", "app/Board/template-preview/index.html",
     "shared/config/version.js", "shared/auth/app-access-gate.js",
-    "pixel-office/index.html", "pixel-office/LICENSE.txt", "status-classic.html",
-    "docs/index.html", "docs/status-classic.html", "status/project-status.json",
+    "pixel-office/index.html", "pixel-office/LICENSE.txt",
+    "docs/index.html", "status/project-status.json",
     "docs/status/project-status.json", "docs/pixel-office/index.html"
   ];
   for (const relative of required) {
@@ -77,26 +78,16 @@ test("curated Pages publishes Pixel homepage and retained authenticated TaskFlow
   assert.match(home, /labs\/pixel-office-3d\/index\.html\?source=tf/);
   assert.match(home, /<iframe\b/i);
   assert.doesNotMatch(home, /zhuge-office-furnishings/);
-  assert.match(home, /status-classic\.html/);
-  const classic = fs.readFileSync(path.join(site, "status-classic.html"), "utf8");
-  assert.match(classic, /id=["']taskflow-home-routing["']/);
-  assert.match(classic, /id=["']tf-issues["']/);
-  assert.match(classic, /src=["']labs\/taskflow\/pages-client\/app\.mjs/);
-  assert.match(classic, /href=["']modules\/worklog\//);
-  assert.doesNotMatch(classic, /window\.location\.replace\("https:\/\/zhuge-taskflow-web\.onrender\.com\/"\)/);
+  assert.doesNotMatch(home, /status-classic\.html/);
+  assert.equal(fs.existsSync(path.join(site, "labs/taskflow")), false, "TaskFlow must not ship in the curated site");
+  assert.equal(fs.existsSync(path.join(site, "status-classic.html")), false, "retired classic dashboard must not ship");
   const docsHome = fs.readFileSync(path.join(site, "docs/index.html"), "utf8");
   assert.match(docsHome, /\.\.\/labs\/pixel-office-3d\/index\.html\?source=tf/);
   assert.doesNotMatch(docsHome,/zhuge-office-furnishings/);
-  assert.match(docsHome, /status-classic\.html/);
-  assertLocalReferencesResolve(classic, "status-classic.html");
-  for (const relative of ["labs/taskflow/pages-client/taskflow-api.mjs","labs/taskflow/pages-client/app.mjs","labs/taskflow/pages-client/app.css","labs/taskflow/pages-client/login-return.mjs"]) {
-    assert.ok(fs.existsSync(path.join(site, relative)), "native Pages TaskFlow resource missing: " + relative);
-  }
+  assert.doesNotMatch(docsHome, /status-classic\.html/);
   assert.ok(home.includes("Version " + manifest.version + " · Build " + manifest.build), "homepage Version and Build must match version.json");
   assertLocalReferencesResolve(home, "index.html");
 
-  const taskflow = fs.readFileSync(path.join(site, "labs/taskflow/index.html"), "utf8");
-  assertLocalReferencesResolve(taskflow, "labs/taskflow/index.html");
   const worklog = fs.readFileSync(path.join(site, "modules/worklog/index.html"), "utf8");
   assertLocalReferencesResolve(worklog, "modules/worklog/index.html");
   for (const relative of htmlFiles(site)) {
@@ -110,8 +101,7 @@ test("Pages payload omits non-site repository content and stays within the size 
     assert.equal(fs.existsSync(path.join(site, relative)), false, "non-site content leaked into Pages: " + relative);
   }
   for (const relative of [
-    "labs/taskflow/Dockerfile.web", "labs/taskflow/overrides", "labs/taskflow/patches",
-    "labs/taskflow/sql", "labs/taskflow/tests", "labs/investment/docs", "labs/investment/test"
+    "labs/taskflow", "labs/multica", "labs/investment/docs", "labs/investment/test"
   ]) {
     assert.equal(fs.existsSync(path.join(site, relative)), false, "build/test-only content leaked into Pages: " + relative);
   }

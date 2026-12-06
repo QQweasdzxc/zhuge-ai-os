@@ -4,12 +4,10 @@
   const current = new URL(location.href);
   const siteRoot = new URL(/\/docs\//.test(current.pathname) ? "../" : "./", current.href);
   const routes = Object.freeze({
-    taskflow: new URL("labs/taskflow/", siteRoot).href,
     worklog: new URL("modules/worklog/", siteRoot).href,
     investment: new URL("modules/investment/", siteRoot).href,
     lab: new URL("modules/labs/", siteRoot).href,
-    login: new URL("modules/worklog/?app=1&workspace=dashboard&officeReturn=1", siteRoot).href,
-    classic: new URL("status-classic.html", /\/docs\//.test(current.pathname) ? new URL("./", current.href) : siteRoot).href
+    login: new URL("modules/worklog/?app=1&workspace=dashboard&officeReturn=1", siteRoot).href
   });
   // AI Command Cockpit and TF-03 download have NOT been supplied or verified by PM.
   // Do not guess a URL or turn a placeholder into a fake download.
@@ -76,7 +74,6 @@
     medals.id = "zgf-medals";
 
     const works = [
-      { id: "taskflow", title: "TaskFlow", caption: "正式大廳", glyph: "TF", note: "AI 工程任務與專案協作的正式作品入口。" },
       { id: "worklog", title: "WorkLog", caption: "工時作品", glyph: "WL", note: "工時、工作紀錄與待辦管理的作品入口。" },
       { id: "investment", title: "Investment", caption: "投資作品", glyph: "IV", note: "投資研究與資產觀察的作品入口。" },
       { id: "lab", title: "Lab", caption: "實驗室", glyph: "LB", note: "TRQN Labs 的功能實驗與作品集合。" }
@@ -140,13 +137,10 @@
     const rack = node("nav", "zgf-rack");
     rack.setAttribute("aria-label", "辦公室設備快速入口");
     rack.append(
-      furniture("TaskFlow", "TF", "正式大廳", routes.taskflow, "taskflow"),
       furniture("打卡鐘", "登入", "既有登入，核准後返回辦公室", routes.login, "login"),
       furniture("WorkLog", "WL", "工作紀錄", routes.worklog, "worklog"),
-      furniture("Apps", "AP", "TaskFlow 內的既有應用程式選單", routes.taskflow, "apps"),
       furniture("行情電視", "IV", "Investment 投資", routes.investment, "investment"),
       furniture("工具櫃", "03", "TF-03 待補下載", null, "tools"),
-      furniture("檔案櫃", "檔", "經典狀態報表", routes.classic, "classic"),
       furniture("會議室", "會", "AI 指揮艙連結待補", null, "cockpit")
     );
     root.append(board, rack, toast);

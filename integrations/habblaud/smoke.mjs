@@ -366,8 +366,6 @@ try {
   await frame.locator('#zhuge-weather-panel').waitFor({state:'hidden',timeout:2000});
   await bannerToggle.click();
   if (await hudRoot.getAttribute('data-open') !== 'false') throw new Error('Desktop status banner did not remain collapsible after panel checks');
-  const classic = await frame.locator('#zhuge-aios-hud a').getAttribute('href');
-  if (!classic?.endsWith('/status-classic.html')) throw new Error('classic route broken: ' + classic);
   if (failures.length) throw new Error('Browser errors: ' + failures.slice(0,8).join('; '));
   // P0 removes the floating medal wall while preserving the original immutable data.
   const awards = await page.evaluate(() => ({
@@ -375,16 +373,13 @@ try {
     records: window.ZhugeOfficeAwards,
     rack: document.querySelector('.zgf-rack'),
   }));
-  if (awards.wall || !awards.rack || !Array.isArray(awards.records) || !['taskflow','worklog','investment','lab'].every(id => awards.records.some(item => item.id === id))) {
+  if (awards.wall || !awards.rack || !Array.isArray(awards.records) || !['worklog','investment','lab'].every(id => awards.records.some(item => item.id === id))) {
     throw new Error('Floating award wall must be absent while source records and the quick-link rack remain: ' + JSON.stringify({wall:!!awards.wall,records:awards.records?.map(item=>item.id),rack:!!awards.rack}));
   }
-  const taskflow = await page.locator('.zgf-rack [data-zgf-work="taskflow"]').getAttribute('href');
-  if (taskflow !== 'https://zhuge-taskflow-web.onrender.com/') throw new Error('TaskFlow medal points to wrong official hall: ' + taskflow);
   const worklog = await page.locator('.zgf-rack [data-zgf-work="worklog"]').getAttribute('href');
   const investment = await page.locator('.zgf-rack [data-zgf-work="investment"]').getAttribute('href');
-  const classicQuickLink = await page.locator('.zgf-rack [data-zgf-work="classic"]').getAttribute('href');
-  if (worklog !== base + '/modules/worklog/' || investment !== base + '/modules/investment/' || classicQuickLink !== base + '/status-classic.html') {
-    throw new Error('Existing quick links resolve outside current Pages root: ' + worklog + ', ' + investment + ', ' + classicQuickLink);
+  if (worklog !== base + '/modules/worklog/' || investment !== base + '/modules/investment/') {
+    throw new Error('Existing quick links resolve outside current Pages root: ' + worklog + ', ' + investment);
   }
   if (await page.locator('.zgf-meeting, .zgf-door-art').count()) throw new Error('old floating meeting-room mock remains');
   await page.locator('.zgf-rack [data-zgf-pending="cockpit"]').click();

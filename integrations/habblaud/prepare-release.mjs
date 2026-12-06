@@ -20,7 +20,7 @@ if(identity.build !== '20261018-1131')throw new Error('Unexpected previous Build
 const result = execFileSync(process.execPath, [
   'tools/release-governance.js','sync-build','--build',build
 ], { cwd:root,encoding:'utf8' });
-for(const p of ['docs/index.html','status-classic.html','docs/status-classic.html']){
+for(const p of ['docs/index.html']){
   const before=read(p);
   if(before.includes(identity.build))fs.writeFileSync(path.join(root,p),before.replaceAll(identity.build,build),'utf8');
 }

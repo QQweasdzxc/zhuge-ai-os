@@ -28,7 +28,6 @@ test("runtime surfaces use the Candidate Build while public surfaces use the sha
   assert.match(officeEntry, /viewport-fit=cover/);
   assert.doesNotMatch(officeEntry, /user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1/i);
   const runtimeSurfaces = [
-    "status-classic.html",
     "app/dashboard/index.html",
     "app/Board/worktodo/index.html",
     "app/Board/ai/index.html",

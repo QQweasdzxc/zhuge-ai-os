@@ -2,8 +2,10 @@
 var here=new URL(location.href);var params=here.searchParams;var base=new URL('.',here.href);
 var inDocs=/\/docs\//.test(here.pathname);var productRoot=inDocs?new URL('..',base):base;
 if(params.has('code')||params.has('error')||/(?:^|[&#])access_token=/.test(here.hash)){
- var classic=new URL('status-classic.html',base);
- classic.search=here.search;classic.hash=here.hash;location.replace(classic.href);return;
+ var authDest=new URL('modules/worklog/',productRoot);
+ params.forEach(function(v,k){authDest.searchParams.set(k,v)});
+ authDest.searchParams.set('app','1');
+ authDest.hash=here.hash;location.replace(authDest.href);return;
 }
 var valid=new Set(['dashboard','worklog','library','sync','management','settings']);
 var ws=params.get('workspace');var view=params.get('templateView');
