@@ -83,9 +83,11 @@ test('request cadence unchanged: one poll per start, no retry loop on failure', 
   p.stop(); delete globalThis.window;
 });
 
-test('index wiring: unavailable text/dash shown, note rendered as escaped text, hasSnapshot passed', () => {
-  assert.match(INDEX, /hasSnapshot: \(\) => !!state\.loaded/);
-  assert.match(INDEX, /TASKS_NA_TEXT = '任務資料暫時取不到，這不代表沒有任務。'/);
+test('index wiring: retired card renders one unavailable snapshot, note rendered as escaped text', () => {
+  assert.match(INDEX, /source: 'retired'/);
+  assert.match(INDEX, /tasksUnavailable: true/);
+  assert.doesNotMatch(INDEX, /zhuge-taskflow-api\.onrender\.com/);
+  assert.match(INDEX, /TASKS_NA_TEXT = '任務服務已退役，不再顯示任務。'/);
   assert.match(INDEX, /tasksNA\(\) \? '—' : n/);
   assert.match(INDEX, /sb\.innerHTML = `<b>\$\{esc\(state\.data\.sourceNote\)\}<\/b>`/);
   assert.equal((INDEX.match(/esc\(TASKS_NA_TEXT\)/g) || []).length >= 1, true);
