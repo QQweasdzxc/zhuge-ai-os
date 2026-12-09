@@ -98,37 +98,47 @@
     return merged;
   }
 
+  function decorate(store, rows) {
+    if (!store) return [];
+    const state = typeof store.state === 'function' ? store.state() : store.db;
+    mergeSite(state);
+    const sourceRows = Array.isArray(rows) ? rows : (store.seatRows || state?.seatRows || []);
+    store.seatRows = mergeRows(sourceRows);
+    if (state && Object.prototype.hasOwnProperty.call(state, 'seatRows')) state.seatRows = store.seatRows;
+    return store.seatRows;
+  }
+
   function apply(store) {
     if (!store || store.__aviationCastleSeedInstalled) return store;
-    const decorate = () => {
-      const state = typeof store.state === 'function' ? store.state() : store.db;
-      mergeSite(state);
-      store.seatRows = mergeRows(store.seatRows || state?.seatRows || []);
-      if (state && Object.prototype.hasOwnProperty.call(state, 'seatRows')) state.seatRows = store.seatRows;
-    };
     const loadSeatMap = typeof store.loadSeatMap === 'function' ? store.loadSeatMap.bind(store) : null;
     if (loadSeatMap) {
       store.loadSeatMap = async (...args) => {
         await loadSeatMap(...args);
-        decorate();
+        decorate(store);
         return store.seatRows;
       };
     }
     for (const method of ['commitShared', 'refreshShared']) {
       if (typeof store[method] !== 'function') continue;
       const original = store[method].bind(store);
-      store[method] = async (...args) => {
-        const result = await original(...args);
-        decorate();
+      store[method] = (...args) => {
+        const result = original(...args);
+        if (result && typeof result.then === 'function') {
+          return result.then(value => {
+            decorate(store);
+            return value;
+          });
+        }
+        decorate(store);
         return result;
       };
     }
     store.__aviationCastleSeedInstalled = true;
-    decorate();
+    decorate(store);
     return store;
   }
 
-  const seed = Object.freeze({ site: SITE, city: CITY, building: BUILDING, zones, seatRows, zoneKey, zoneLabel, zoneForKey: key => zones.find(zone => zone.key === key) || null, isSite: site => site === SITE, mergeSite, mergeRows, siteEntry, apply });
+  const seed = Object.freeze({ site: SITE, city: CITY, building: BUILDING, zones, seatRows, zoneKey, zoneLabel, zoneForKey: key => zones.find(zone => zone.key === key) || null, isSite: site => site === SITE, mergeSite, mergeRows, decorate, siteEntry, apply });
   g.ErpLocationSeed = seed;
   if (typeof module !== 'undefined' && module.exports) module.exports = seed;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7,4 +7,4 @@ export async function stageInventory(store,safe){
  return{owner:store,generation,rows:result.rows.map(r=>r.slice())};
 }
 export function canCommitInventory(store,snapshot,safe){return snapshot?.owner===store&&snapshot.generation===(store._writeGeneration||0)&&store.sharedSnapshotSafe(safe)}
-export function commitInventory(store,snapshot,safe){if(!canCommitInventory(store,snapshot,safe))throw Error('核對期間有本機操作，保留原畫面');store.seatRows=snapshot.rows;store.seatReady=true;store.seatError='';}
+export function commitInventory(store,snapshot,safe){if(!canCommitInventory(store,snapshot,safe))throw Error('核對期間有本機操作，保留原畫面');const seed=globalThis.ErpLocationSeed;if(typeof seed?.decorate==='function')seed.decorate(store,snapshot.rows);else store.seatRows=snapshot.rows;store.seatReady=true;store.seatError='';}
