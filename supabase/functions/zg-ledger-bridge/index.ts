@@ -25,7 +25,7 @@ import { logicalKeys, trackedAttempt,validOperationId, custodyErrorMapping } fro
 type CanonicalMap={id:string;site:string;zone:string;seats:{number:number}[]};
 const seatMaps=(globalThis as typeof globalThis & {ErpSeatMapCore:{reduce(rows:unknown[][]):CanonicalMap[];snapshot(rows:unknown[][]):{maps:CanonicalMap[];accepted:Set<string>}}}).ErpSeatMapCore;
 type BundledAreaTarget={kind:'area';map:string;site:string;zone:string;seat:'整區'};
-const aviationSeed=(globalThis as typeof globalThis & {ErpLocationSeed?:{seatRows?:unknown[][];areaTargets?:BundledAreaTarget[]}}).ErpLocationSeed;
+const aviationSeed=(globalThis as typeof globalThis & {ErpLocationSeed?:{site?:string;seatRows?:unknown[][];areaTargets?:BundledAreaTarget[]}}).ErpLocationSeed;
 function withBundledSeatRows(rows:unknown[][]){const seed=aviationSeed?.seatRows||[],seen=new Set<string>(),out:unknown[][]=[];for(const row of [...seed,...(rows||[])]){const id=String(row?.[0]||"");if(!id||seen.has(id))continue;seen.add(id);out.push(row)}return out;}
 
 type JsonObject = Record<string, unknown>;
@@ -454,7 +454,8 @@ Deno.serve(async (request) => {
     if(action==='shared-session'){
       const [sessions,sites]=await Promise.all(['盤點場次','位置表'].map(t=>sheetsRead(token,target.spreadsheetId,t)));
       if(sessions.rows.length>=9999||sites.rows.length>=9999||sessions.header[13]!==SHARED_HEADER)throw new HttpError('共同盤點欄位尚未就緒，未開始。',503,'SHARED_SCHEMA_NOT_READY');
-      let plan;try{plan=sharedRoundPlan({sessions:sessions.rows,sites:[...new Set(sites.rows.map(r=>String(r[0]||'')))]},{site:payload.site,newId:'round-'+crypto.randomUUID(),actor,at:new Date().toISOString()})}catch(e){throw new HttpError(String(e),409,'SHARED_ROUND_CONFLICT')}
+      const knownSites=[...new Set([...sites.rows.map(r=>String(r[0]||'')),...(aviationSeed?.site?[aviationSeed.site]:[])])];
+      let plan;try{plan=sharedRoundPlan({sessions:sessions.rows,sites:knownSites},{site:payload.site,newId:'round-'+crypto.randomUUID(),actor,at:new Date().toISOString()})}catch(e){throw new HttpError(String(e),409,'SHARED_ROUND_CONFLICT')}
       if(plan.changed)await sheetsAppend(token,target.spreadsheetId,tab,plan.row,custody);
       const matches=(await sheetsRead(token,target.spreadsheetId,tab)).rows.filter(r=>r[0]===plan.row[0]);
       if(matches.length!==1||plan.row.some((v:unknown,i:number)=>String(v??'')!==String(matches[0][i]??'')))throw new HttpError('共用場次未能確認，請保留畫面查詢，不重建。',409,'SHARED_ROUND_UNVERIFIED');
