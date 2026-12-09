@@ -33,8 +33,21 @@ test('航空城堡 bundle seed has the 22 supplied areas and does not write seed
   ]);
   assert.equal(st.db.sites.filter(site => site.name === SITE).length, 1);
   assert.equal(st.db.sites.find(site => site.name === '台北重北').zones.join(','), '10F');
-  assert.equal(seed.zones.filter(zone => zone.seatCount === 0).length, 20);
-  assert.equal(st.seatRows.filter(row => row[1] === 'map').length, 2);
+  const singleSeatZones = seed.zones.filter(zone => !['B', 'C'].includes(zone.code));
+  assert.equal(singleSeatZones.length, 20);
+  assert.ok(singleSeatZones.every(zone => zone.seatCount === 1));
+  assert.deepEqual(seed.areaTargets, []);
+  assert.ok(singleSeatZones.every(zone => seed.areaTargetForKey(zone.key) === null));
+  const mapRows = st.seatRows.filter(row => row[1] === 'map');
+  assert.equal(mapRows.length, 22);
+  for (const zone of singleSeatZones) {
+    const mapId = `aviation-castle-${zone.code.toLowerCase()}-v1`;
+    const row = mapRows.find(item => item[2] === mapId && item[4] === zone.key);
+    assert.ok(row, `${zone.code} seed map exists`);
+    const map = JSON.parse(row[7]);
+    assert.equal(map.seats.length, 1);
+    assert.equal(map.seats[0].code, `${zone.code}-01`);
+  }
   assert.deepEqual(st.writes, [], 'loading built-in maps must not append to the shared Sheet');
 });
 
@@ -54,6 +67,19 @@ test('B and C seat maps retain supplied seat codes, names, and public C-01', () 
   assert.deepEqual(occupants[c.id + ':1'].data, { name: '打卡鐘', public: true, publicLabel: '打卡鐘', previous: '' });
   assert.equal(occupants[c.id + ':7'].data.name, '潘乙慧');
   assert.equal(occupants[c.id + ':32'], undefined);
+});
+
+test('single-seat areas render their seeded seat in the map overview', () => {
+  const st = makeStore();
+  seed.apply(st);
+  const ui = geo.create(st, () => {});
+  const aZone = seed.zones.find(zone => zone.code === 'A');
+  ui.act('go:city:taoyuan');
+  ui.act('go:site:' + SITE);
+  ui.act('go:building:' + seed.building);
+  ui.act('go:office:' + aZone.key);
+  assert.match(ui.html(), /A-01/);
+  assert.doesNotMatch(ui.html(), /整區盤點 · 無座位|尚未建立座位圖/);
 });
 
 test('map overview drills 桃園市 → 蘆竹 → 航空城堡 → areas and people', () => {
