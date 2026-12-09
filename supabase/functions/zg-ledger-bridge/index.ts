@@ -14,6 +14,7 @@ import { detectLayout, logicalRows, shiftRange, mapBatch } from './asset-layout-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.55.0";
 
 import "./seat-map-core.js";
+import "../../../ZG-ERP/erp-location-seed.js";
 import {scanPlan,scanBatch} from "./scan-core.mjs";
 import {projectSeats} from "./seat-projection-core.mjs";
 import {repairPlan,repairBatch} from "./repair-core.mjs";
@@ -23,6 +24,8 @@ import { logicalKeys, trackedAttempt,validOperationId, custodyErrorMapping } fro
 
 type CanonicalMap={id:string;site:string;zone:string;seats:{number:number}[]};
 const seatMaps=(globalThis as typeof globalThis & {ErpSeatMapCore:{reduce(rows:unknown[][]):CanonicalMap[];snapshot(rows:unknown[][]):{maps:CanonicalMap[];accepted:Set<string>}}}).ErpSeatMapCore;
+const aviationSeed=(globalThis as typeof globalThis & {ErpLocationSeed?:{seatRows?:unknown[][]}}).ErpLocationSeed;
+function withBundledSeatRows(rows:unknown[][]){const seed=aviationSeed?.seatRows||[],seen=new Set<string>(),out:unknown[][]=[];for(const row of [...seed,...(rows||[])]){const id=String(row?.[0]||"");if(!id||seen.has(id))continue;seen.add(id);out.push(row)}return out;}
 
 type JsonObject = Record<string, unknown>;
 
@@ -204,6 +207,7 @@ async function sheetsPatchCells(token:string, spreadsheetId:string, tab:string, 
 
 // Sheets append assigns a single row order. Reconcile after append so racing writes cannot silently supersede a winner.
 function canonicalSeatEvents(rows: unknown[][]) {
+  rows=withBundledSeatRows(rows);
   const prefix:unknown[][]=[];const occupants=new Map<string,string>(),bindings=new Map<string,{version:string;seat:string}>(),maps=new Map<string,string>(),accepted=new Set<string>();
   for(const r of rows){prefix.push(r);try{const id=asText(r[0]),kind=r[1],version=asText(r[2]),place=JSON.stringify([r[3],r[4]]),seat=String(r[5]),data=JSON.parse(String(r[7]));if(accepted.has(id))continue;
     if(kind==='map'||kind==='area'){const state=seatMaps.snapshot(prefix),current=state.maps.find(m=>m.site===r[3]&&m.zone===r[4]);if(!state.accepted.has(id)||!current||current.id!==version)continue;maps.set(place,current.id);if(kind==='area')occupants.set(version+':'+seat,id);}
@@ -225,7 +229,7 @@ async function syncSeatDisplay(token:string, spreadsheetId:string, keys:string[]
  const read=async()=>{const r=await fetch(`${GOOGLE_SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(range)}?valueRenderOption=UNFORMATTED_VALUE`,{headers:{authorization:`Bearer ${token}`},signal:AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS)});const b=await r.json();if(!r.ok)throw new HttpError('座位顯示讀取失敗，結果待查。',502,'SEAT_DISPLAY_UNVERIFIED');return b.values||[];};
  const before=await read();
  if(before[0]?.[0]!=='對應座位編號')throw new HttpError('座位顯示欄位尚未就緒，未完成保存核對。',503,'SEAT_DISPLAY_SCHEMA');
- const expected=(projectSeats(assets.rows,seats.rows,canonicalSeatEvents(seats.rows),seatMaps.snapshot(seats.rows).maps) as Array<{code:string;row:number;value:string|number}>).filter(x=>codes.has(x.code));
+ const seatRows=withBundledSeatRows(seats.rows);const expected=(projectSeats(assets.rows,seatRows,canonicalSeatEvents(seats.rows),seatMaps.snapshot(seatRows).maps) as Array<{code:string;row:number;value:string|number}>).filter(x=>codes.has(x.code));
  const changed=expected.filter(x=>String(before[x.row-1]?.[0]??'')!==String(x.value));
  if(changed.length){const data=changed.map(x=>({range:'資產!'+displayColumn+x.row,values:[[x.value]]}));const r=await trackedAttempt(custody,()=>fetch(`${GOOGLE_SHEETS_API}/${spreadsheetId}/values:batchUpdate`,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({valueInputOption:'RAW',data}),signal:AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS)}));const b=await r.json();if(!r.ok||b.totalUpdatedCells!==data.length)throw new HttpError('座位顯示尚未核實，保留輸入。',502,'SEAT_DISPLAY_UNVERIFIED');}
  const after=changed.length?await read():before;
@@ -275,7 +279,7 @@ Deno.serve(async (request) => {
     async function inventoryDatabase(){
       const [seats,sessions,observations]=await Promise.all(['座位圖','盤點場次','現場觀察'].map(t=>sheetsRead(token,target.spreadsheetId,t,true)));
       if([seats,sessions,observations].some(r=>r.rows.length>=9999)||seats.header.join('|')!==['事件鍵','類型','圖版本','據點','區域','座位編號','資產編號','內容JSON','時間','經手人'].join('|')||sessions.header[13]!==SHARED_HEADER||OBSERVATION_HEADER.some((h:string,i:number)=>observations.header[i]!==h))throw new HttpError('座位盤點完整讀取未就緒，未變更。',503,'INVENTORY_SCHEMA');
-      return {seats:seats.rows,sessions:sessions.rows,observations:observations.rows,maps:seatMaps.reduce(seats.rows)};
+      const seatRows=withBundledSeatRows(seats.rows);return {seats:seatRows,sessions:sessions.rows,observations:observations.rows,maps:seatMaps.reduce(seatRows)};
     }
     function inventoryContext(params:any){return {map:String(params.map||''),site:String(params.site||''),zone:String(params.zone||''),seat:Number(params.seat)}}
     if(action==='inventory-asset'){
@@ -466,7 +470,7 @@ Deno.serve(async (request) => {
     if(action==='position-input'){
       const [seats,sessions]=await Promise.all(['座位圖','盤點場次'].map(t=>sheetsRead(token,target.spreadsheetId,t,true)));
       if(seats.rows.length>=9999||sessions.rows.length>=9999||seats.header.join('|')!==['事件鍵','類型','圖版本','據點','區域','座位編號','資產編號','內容JSON','時間','經手人'].join('|')||sessions.header[13]!==SHARED_HEADER)throw new HttpError('位置重新輸入欄位未就緒。',503,'INPUT_SCHEMA');
-      let plan;try{if(inventoryManaged(seats.rows,payload))throw Error('INVENTORY_USE_CONTINUE_OR_NEXT_ROUND');plan=planInput({seats:seats.rows,sessions:sessions.rows,maps:seatMaps.reduce(seats.rows)},payload,actor,new Date().toISOString())}catch(e){const unsent=await custody.finishUnsent();if(unsent)beganWrite=false;throw new HttpError(String(e),409,'INPUT_CONFLICT',unsent?{inputWriteState:'not-started'}:{})}
+      let plan;try{const seatRows=withBundledSeatRows(seats.rows);if(inventoryManaged(seatRows,payload))throw Error('INVENTORY_USE_CONTINUE_OR_NEXT_ROUND');plan=planInput({seats:seatRows,sessions:sessions.rows,maps:seatMaps.reduce(seatRows)},payload,actor,new Date().toISOString())}catch(e){const unsent=await custody.finishUnsent();if(unsent)beganWrite=false;throw new HttpError(String(e),409,'INPUT_CONFLICT',unsent?{inputWriteState:'not-started'}:{})}
       if(!plan.replayed&&!plan.duplicate)await sheetsAppend(token,target.spreadsheetId,tab,plan.row,custody);
       const after=(await sheetsRead(token,target.spreadsheetId,tab)).rows,hits=after.filter(r=>r[0]===plan.row[0]);
       if(hits.length!==1||plan.row.some((v:unknown,i:number)=>String(v??'')!==String(hits[0][i]??''))||!reduceInputs(after).accepted.has(plan.row[0]))throw new HttpError('重新輸入保存結果待查，保留原鍵查詢，不重送。',409,'INPUT_UNVERIFIED');
@@ -483,9 +487,9 @@ Deno.serve(async (request) => {
       if(observations.rows.length>=9999||sessions.rows.length>=9999||seats.rows.length>=9999)throw new HttpError('觀察讀取範圍不足，未寫入。',409,'OBSERVATION_LIMIT');
       if(OBSERVATION_HEADER.some((h:string,i:number)=>observations.header[i]!==h))throw new HttpError('現場觀察欄位尚未就緒，未寫入。',503,'SCHEMA_NOT_READY');
       try{sharedSessionRequired(sessions.rows,payload.sessionId)}catch{throw new HttpError('請重新進入目前共用盤點，再掃描。原草稿保留。',409,'JOIN_CURRENT_SHARED_ROUND')}
-      const inventorySession=sharedSessionRequired(sessions.rows,payload.sessionId),inventoryC={map:payload.seatTarget?.map,site:inventorySession[1],zone:payload.zone,seat:Number(payload.seatTarget?.seat)};
-      if(inventoryManaged(seats.rows,inventoryC)){
-        const db={seats:seats.rows,sessions:sessions.rows,observations:observations.rows,maps:seatMaps.reduce(seats.rows)},command={...inventoryC,action:'capture',eventId:payload.observationId,sessionId:payload.sessionId,roundId:payload.inputEpoch||'',label:payload.labelStatus,raw:payload.scanRaw,serial:payload.serial||'',model:payload.model||'',note:payload.note||'',capturedAt:payload.capturedAt};
+      const inventorySession=sharedSessionRequired(sessions.rows,payload.sessionId),inventoryC={map:payload.seatTarget?.map,site:inventorySession[1],zone:payload.zone,seat:Number(payload.seatTarget?.seat)},seededSeats=withBundledSeatRows(seats.rows);
+      if(inventoryManaged(seededSeats,inventoryC)){
+        const db={seats:seededSeats,sessions:sessions.rows,observations:observations.rows,maps:seatMaps.reduce(seededSeats)},command={...inventoryC,action:'capture',eventId:payload.observationId,sessionId:payload.sessionId,roundId:payload.inputEpoch||'',label:payload.labelStatus,raw:payload.scanRaw,serial:payload.serial||'',model:payload.model||'',note:payload.note||'',capturedAt:payload.capturedAt};
         let plan;try{plan=planInventory(db,command,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e),409,'INVENTORY_CAPTURE_CONFLICT')}
         if(!plan.replayed&&!plan.unchanged)await sheetsAppend(token,target.spreadsheetId,'座位圖',plan.row,custody);
         const after={...db,seats:(await sheetsRead(token,target.spreadsheetId,'座位圖')).rows},state=reduceInventory(after,inventoryC),round=state.rounds.find(r=>r.id===command.roundId),hit=round?.items.find(x=>x.id===(plan.item?.id||plan.row?.[0]));
@@ -496,13 +500,13 @@ Deno.serve(async (request) => {
       }
       if(payload.inputEpoch){
         const session=sharedSessionRequired(sessions.rows,payload.sessionId),command={action:'item',eventId:payload.observationId,sessionId:payload.sessionId,map:payload.seatTarget?.map,seat:payload.seatTarget?.seat,site:session[1],zone:payload.zone,epoch:payload.inputEpoch,label:payload.labelStatus,raw:payload.scanRaw,serial:payload.serial||'',model:payload.model||'',note:payload.note||'',capturedAt:payload.capturedAt};
-        let inputPlan;try{inputPlan=planInput({sessions:sessions.rows,maps:seatMaps.reduce(seats.rows),seats:seats.rows},command,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e),409,'INPUT_CONFLICT')}
+        let inputPlan;try{inputPlan=planInput({sessions:sessions.rows,maps:seatMaps.reduce(seededSeats),seats:seededSeats},command,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e),409,'INPUT_CONFLICT')}
         if(!inputPlan.replayed&&!inputPlan.duplicate)await sheetsAppend(token,target.spreadsheetId,'座位圖',inputPlan.row,custody);
         const after=(await sheetsRead(token,target.spreadsheetId,'座位圖')).rows,hits=after.filter(r=>r[0]===inputPlan.row[0]);if(hits.length!==1||inputPlan.row.some((v:unknown,i:number)=>String(v??'')!==String(hits[0][i]??''))||!reduceInputs(after).accepted.has(inputPlan.row[0]))throw new HttpError('新一輪保存結果待查，不重送。',409,'INPUT_UNVERIFIED');
         return await reply({ok:true,row:inputObservationRow(hits[0]),duplicate:!!inputPlan.duplicate,replayed:!!inputPlan.replayed,historical:!!inputPlan.historical,warnings:[]},200,origin);
       }
-      try{const session=sharedSessionRequired(sessions.rows,payload.sessionId);const c={map:payload.seatTarget?.map,site:session[1],zone:payload.zone,seat:payload.seatTarget?.seat};assertInputEpoch(seats.rows,c,'')}catch(e){throw new HttpError('此位置已重新輸入，舊頁面或舊草稿不能送入本次。請更新後重新掃描。',409,'INPUT_OLD_POSITION_ROUND')}
-      let plan;try{plan=observationPlan({sessions:sessions.rows,maps:seatMaps.reduce(seats.rows),observations:observations.rows},payload,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e instanceof Error?e.message:e),409,'OBSERVATION_INVALID')}
+      try{const session=sharedSessionRequired(sessions.rows,payload.sessionId);const c={map:payload.seatTarget?.map,site:session[1],zone:payload.zone,seat:payload.seatTarget?.seat};assertInputEpoch(seededSeats,c,'')}catch(e){throw new HttpError('此位置已重新輸入，舊頁面或舊草稿不能送入本次。請更新後重新掃描。',409,'INPUT_OLD_POSITION_ROUND')}
+      let plan;try{plan=observationPlan({sessions:sessions.rows,maps:seatMaps.reduce(seededSeats),observations:observations.rows},payload,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e instanceof Error?e.message:e),409,'OBSERVATION_INVALID')}
       if(plan.duplicate)return await reply({ok:true,row:plan.row,duplicate:true,warnings:[]},200,origin);
       if(plan.replayed)return await reply({ok:true,row:plan.row,replayed:true,warnings:plan.warnings},200,origin);
       await sheetsAppend(token,target.spreadsheetId,tab,plan.row,custody);
@@ -554,7 +558,7 @@ Deno.serve(async (request) => {
       if (["occupant","binding","placement","check"].includes(row[1]) && (!Number.isInteger(Number(row[5])) || Number(row[5])<1 || Number(row[5])>500))throw new HttpError("Seat number invalid.",400,"BAD_REQUEST");
       if(row[1]==="occupant" && (typeof data.previous!=="string"||typeof data.name!=="string"||data.name.length>120))throw new HttpError("Name invalid.",400,"BAD_REQUEST");
       if (["occupant","binding","placement","check"].includes(row[1])) {
-        const map=seatMaps.reduce(schema.rows).find(m=>m.id===row[2]&&m.site===row[3]&&m.zone===row[4]);
+        const map=seatMaps.reduce(withBundledSeatRows(schema.rows)).find(m=>m.id===row[2]&&m.site===row[3]&&m.zone===row[4]);
         if(!map)throw new HttpError("Saved map missing or invalid.",400,"SEAT_MAP_INVALID");
         if(!map.seats.some(s=>s.number===Number(row[5])))throw new HttpError("Seat not in saved map.",400,"SEAT_UNKNOWN");
         if(row[1]==="placement") {
@@ -576,11 +580,11 @@ Deno.serve(async (request) => {
         const prior=[...schema.rows].reverse().find(r=>(r[1]==="binding"||r[1]==="placement")&&r[6]===row[6]);
         if(prior && (prior[2]!==row[2]||String(prior[5])!==String(row[5])))throw new HttpError("Equipment already has another seat; preserved original binding.",409,"SEAT_CONFLICT");
       }
-      if(row[1]==='area'&&!seatMaps.snapshot([...schema.rows,row]).accepted.has(asText(row[0])))throw new HttpError('編號已使用、範圍重疊或位置超出圖面，請重新讀取後框選。',409,'AREA_CONFLICT');
+      if(row[1]==='area'&&!seatMaps.snapshot([...withBundledSeatRows(schema.rows),row]).accepted.has(asText(row[0])))throw new HttpError('編號已使用、範圍重疊或位置超出圖面，請重新讀取後框選。',409,'AREA_CONFLICT');
       if(row[1]==="map") {
         if(schema.rows.some(r=>r[1]==="map"&&r[3]===row[3]&&r[4]===row[4]&&r[2]!==row[2]))throw new HttpError("Existing map preserved; replacement requires a migration.",409,"SEAT_CONFLICT");
         if(!Array.isArray(data.parts)||!data.parts.length||data.parts.length>60||new Set(data.parts).size!==data.parts.length)throw new HttpError("Map manifest invalid.",400,"BAD_REQUEST");
-        if(!seatMaps.snapshot([...schema.rows,row]).accepted.has(asText(row[0])))throw new HttpError("Map invalid or parts incomplete.",400,"SEAT_MAP_INVALID");
+        if(!seatMaps.snapshot([...withBundledSeatRows(schema.rows),row]).accepted.has(asText(row[0])))throw new HttpError("Map invalid or parts incomplete.",400,"SEAT_MAP_INVALID");
       }
       if(row[1]==="part" && (typeof data.text!=="string" || data.text.length>12000))throw new HttpError("Map part invalid.",400,"BAD_REQUEST");
       row[8]=new Date().toISOString();row[9]=actor;
