@@ -32,6 +32,14 @@
   const zoneKey = zone => BUILDING + ' / ' + zone.code + ' ' + zone.label;
   const zoneLabel = zone => zone.code + ' 區 · ' + zone.label;
   const zones = ZONES.map(zone => ({ ...zone, key: zoneKey(zone) }));
+  const areaTargets = Object.freeze(zones.filter(zone => zone.seatCount === 0).map(zone => Object.freeze({
+    kind: 'area',
+    map: 'area:aviation-castle-' + zone.code.toLowerCase() + '-v1',
+    site: SITE,
+    zone: zone.key,
+    seat: '整區',
+  })));
+  const areaTargetForKey = key => areaTargets.find(target => target.zone === key) || null;
 
   function seatMap(zone) {
     const cols = 2;
@@ -138,7 +146,7 @@
     return store;
   }
 
-  const seed = Object.freeze({ site: SITE, city: CITY, building: BUILDING, zones, seatRows, zoneKey, zoneLabel, zoneForKey: key => zones.find(zone => zone.key === key) || null, isSite: site => site === SITE, mergeSite, mergeRows, decorate, siteEntry, apply });
+  const seed = Object.freeze({ site: SITE, city: CITY, building: BUILDING, zones, areaTargets, areaTargetForKey, seatRows, zoneKey, zoneLabel, zoneForKey: key => zones.find(zone => zone.key === key) || null, isSite: site => site === SITE, mergeSite, mergeRows, decorate, siteEntry, apply });
   g.ErpLocationSeed = seed;
   if (typeof module !== 'undefined' && module.exports) module.exports = seed;
 })(typeof window !== 'undefined' ? window : globalThis);

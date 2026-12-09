@@ -24,7 +24,8 @@ import { logicalKeys, trackedAttempt,validOperationId, custodyErrorMapping } fro
 
 type CanonicalMap={id:string;site:string;zone:string;seats:{number:number}[]};
 const seatMaps=(globalThis as typeof globalThis & {ErpSeatMapCore:{reduce(rows:unknown[][]):CanonicalMap[];snapshot(rows:unknown[][]):{maps:CanonicalMap[];accepted:Set<string>}}}).ErpSeatMapCore;
-const aviationSeed=(globalThis as typeof globalThis & {ErpLocationSeed?:{seatRows?:unknown[][]}}).ErpLocationSeed;
+type BundledAreaTarget={kind:'area';map:string;site:string;zone:string;seat:'整區'};
+const aviationSeed=(globalThis as typeof globalThis & {ErpLocationSeed?:{seatRows?:unknown[][];areaTargets?:BundledAreaTarget[]}}).ErpLocationSeed;
 function withBundledSeatRows(rows:unknown[][]){const seed=aviationSeed?.seatRows||[],seen=new Set<string>(),out:unknown[][]=[];for(const row of [...seed,...(rows||[])]){const id=String(row?.[0]||"");if(!id||seen.has(id))continue;seen.add(id);out.push(row)}return out;}
 
 type JsonObject = Record<string, unknown>;
@@ -364,7 +365,7 @@ Deno.serve(async (request) => {
       const [assets,sessions,records,seats]=await Promise.all(['資產','盤點場次','盤點紀錄','座位圖'].map(t=>sheetsRead(token,target.spreadsheetId,t)));
       if([assets,sessions,records,seats].some(x=>x.rows.length>=9999))throw new HttpError('讀取範圍不足，未寫入。',409,'SCAN_LIMIT');
       if(assets.header[0]!=='資產編號'||assets.header[21]!=='使用部門'||sessions.header[12]!=='使用部門'||records.header[10]!=='經手人'||seats.header[0]!=='事件鍵')throw new HttpError('盤點欄位尚未就緒，未寫入。',503,'SCHEMA_NOT_READY');
-      return {assets:assets.rows,sessions:sessions.rows,records:records.rows,seats:seats.rows,legacy:[]};
+      return {assets:assets.rows,sessions:sessions.rows,records:records.rows,seats:withBundledSeatRows(seats.rows),legacy:[]};
     }
 
     async function inputContext(){const sessions=await sheetsRead(token,target.spreadsheetId,'盤點場次');const matches=sessions.rows.filter(r=>r[0]===payload.sessionId&&r[13]===SHARED_MARKER);if(matches.length!==1)throw new HttpError('請重新進入目前共用盤點，原輸入保留。',409,'JOIN_CURRENT_SHARED_ROUND');return {map:payload.seatTarget?.map,site:matches[0][1],zone:payload.zone,seat:payload.seatTarget?.seat};}
@@ -487,8 +488,9 @@ Deno.serve(async (request) => {
       if(observations.rows.length>=9999||sessions.rows.length>=9999||seats.rows.length>=9999)throw new HttpError('觀察讀取範圍不足，未寫入。',409,'OBSERVATION_LIMIT');
       if(OBSERVATION_HEADER.some((h:string,i:number)=>observations.header[i]!==h))throw new HttpError('現場觀察欄位尚未就緒，未寫入。',503,'SCHEMA_NOT_READY');
       try{sharedSessionRequired(sessions.rows,payload.sessionId)}catch{throw new HttpError('請重新進入目前共用盤點，再掃描。原草稿保留。',409,'JOIN_CURRENT_SHARED_ROUND')}
-      const inventorySession=sharedSessionRequired(sessions.rows,payload.sessionId),inventoryC={map:payload.seatTarget?.map,site:inventorySession[1],zone:payload.zone,seat:Number(payload.seatTarget?.seat)},seededSeats=withBundledSeatRows(seats.rows);
-      if(inventoryManaged(seededSeats,inventoryC)){
+      const inventorySession=sharedSessionRequired(sessions.rows,payload.sessionId),seededSeats=withBundledSeatRows(seats.rows),isArea=payload.seatTarget?.kind==='area',areaTargets=aviationSeed?.areaTargets||[],expectedArea=areaTargets.find(t=>t.map===payload.seatTarget?.map&&t.zone===payload.zone),inventoryC=isArea?null:{map:payload.seatTarget?.map,site:inventorySession[1],zone:payload.zone,seat:Number(payload.seatTarget?.seat)};
+      if(isArea&&(!expectedArea||expectedArea.site!==inventorySession[1]||expectedArea.seat!==payload.seatTarget?.seat||payload.seatTarget?.site!==expectedArea.site||payload.inputEpoch))throw new HttpError('整區位置尚未核實，未保存。',409,'OBSERVATION_AREA_INVALID');
+      if(inventoryC&&inventoryManaged(seededSeats,inventoryC)){
         const db={seats:seededSeats,sessions:sessions.rows,observations:observations.rows,maps:seatMaps.reduce(seededSeats)},command={...inventoryC,action:'capture',eventId:payload.observationId,sessionId:payload.sessionId,roundId:payload.inputEpoch||'',label:payload.labelStatus,raw:payload.scanRaw,serial:payload.serial||'',model:payload.model||'',note:payload.note||'',capturedAt:payload.capturedAt};
         let plan;try{plan=planInventory(db,command,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e),409,'INVENTORY_CAPTURE_CONFLICT')}
         if(!plan.replayed&&!plan.unchanged)await sheetsAppend(token,target.spreadsheetId,'座位圖',plan.row,custody);
@@ -505,8 +507,8 @@ Deno.serve(async (request) => {
         const after=(await sheetsRead(token,target.spreadsheetId,'座位圖')).rows,hits=after.filter(r=>r[0]===inputPlan.row[0]);if(hits.length!==1||inputPlan.row.some((v:unknown,i:number)=>String(v??'')!==String(hits[0][i]??''))||!reduceInputs(after).accepted.has(inputPlan.row[0]))throw new HttpError('新一輪保存結果待查，不重送。',409,'INPUT_UNVERIFIED');
         return await reply({ok:true,row:inputObservationRow(hits[0]),duplicate:!!inputPlan.duplicate,replayed:!!inputPlan.replayed,historical:!!inputPlan.historical,warnings:[]},200,origin);
       }
-      try{const session=sharedSessionRequired(sessions.rows,payload.sessionId);const c={map:payload.seatTarget?.map,site:session[1],zone:payload.zone,seat:payload.seatTarget?.seat};assertInputEpoch(seededSeats,c,'')}catch(e){throw new HttpError('此位置已重新輸入，舊頁面或舊草稿不能送入本次。請更新後重新掃描。',409,'INPUT_OLD_POSITION_ROUND')}
-      let plan;try{plan=observationPlan({sessions:sessions.rows,maps:seatMaps.reduce(seededSeats),observations:observations.rows},payload,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e instanceof Error?e.message:e),409,'OBSERVATION_INVALID')}
+      if(!isArea)try{const session=sharedSessionRequired(sessions.rows,payload.sessionId);const c={map:payload.seatTarget?.map,site:session[1],zone:payload.zone,seat:payload.seatTarget?.seat};assertInputEpoch(seededSeats,c,'')}catch(e){throw new HttpError('此位置已重新輸入，舊頁面或舊草稿不能送入本次。請更新後重新掃描。',409,'INPUT_OLD_POSITION_ROUND')}
+      let plan;try{plan=observationPlan({sessions:sessions.rows,maps:seatMaps.reduce(seededSeats),areaTargets,observations:observations.rows},payload,actor,new Date().toISOString())}catch(e){throw new HttpError(String(e instanceof Error?e.message:e),409,'OBSERVATION_INVALID')}
       if(plan.duplicate)return await reply({ok:true,row:plan.row,duplicate:true,warnings:[]},200,origin);
       if(plan.replayed)return await reply({ok:true,row:plan.row,replayed:true,warnings:plan.warnings},200,origin);
       await sheetsAppend(token,target.spreadsheetId,tab,plan.row,custody);
