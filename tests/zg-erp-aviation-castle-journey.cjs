@@ -104,22 +104,18 @@ async function snap(page, name) {
     await mobile.evaluate(() => {
       const firstArea=ErpLocationSeed.zones.find(zone=>zone.code==='A');
       Object.assign(aviationAudit.S,{mode:'phone',screen:'seats',dash:false,site:ErpLocationSeed.site,zone:firstArea.key,scanCity:'桃園',scanBuilding:ErpLocationSeed.building,sess:null});
-      aviationAudit.store.joinSharedSession=async site=>({id:'AREA-SESSION',site,closed:false});
+      aviationAudit.seatUI.resetSelection();
+      aviationAudit.store.joinSharedSession=async site=>({id:'SEAT-SESSION',site,closed:false});
       aviationAudit.render();
     });
-    await mobile.locator('[data-a="start-zone"]').click();
-    await mobile.waitForFunction(()=>aviationAudit.S.screen==='scan'&&aviationAudit.S.sess?.id==='AREA-SESSION');
-    assert.deepEqual(await mobile.evaluate(()=>{const target=aviationAudit.observationTarget();return{kind:target?.kind,map:target?.map,site:target?.site,zone:target?.zone,seat:target?.seat,inputEpoch:target?.inputEpoch}}),{kind:'area',map:'area:aviation-castle-a-v1',site:seed.site,zone:seed.zones[0].key,seat:'整區',inputEpoch:''});
-    await mobile.locator('[data-observation-action="new"]').click();
-    await mobile.waitForFunction(()=>document.body.innerText.includes('原位置 整區'));
-    assert.match(await mobile.locator('.phone').innerText(),/沒有QR，記錄這台設備[\s\S]*原位置 整區/);
-    await mobile.evaluate(() => {
-      aviationAudit.fieldObservation.isDuplicate=()=>false;
-      aviationAudit.fieldObservation.capture=(raw,context)=>{window.areaCapture={raw,target:context.seatTarget};};
-      aviationAudit.scan('ASSET-1',null,{scanSource:'vendor',scanRaw:'AREA-VENDOR-1',scanFormat:'Code128'});
-    });
-    assert.deepEqual(await mobile.evaluate(()=>({raw:areaCapture.raw,kind:areaCapture.target.kind,map:areaCapture.target.map,site:areaCapture.target.site,zone:areaCapture.target.zone,seat:areaCapture.target.seat})),{raw:'AREA-VENDOR-1',kind:'area',map:'area:aviation-castle-a-v1',site:seed.site,zone:seed.zones[0].key,seat:'整區'});
-    await snap(mobile, 'mobile-area-observation-target');
+    assert.match(await mobile.locator('.phone').innerText(),/A-01/);
+    assert.doesNotMatch(await mobile.locator('.phone').innerText(),/整區盤點 · 無座位/);
+    await mobile.locator('[data-seat-action="select"][data-seat-number="1"]').click();
+    assert.match(await mobile.locator('.phone').innerText(),/A-01/);
+    await mobile.locator('.seat-modal [data-seat-action="scan"]').click();
+    await mobile.waitForFunction(()=>aviationAudit.S.screen==='scan'&&aviationAudit.S.sess?.id==='SEAT-SESSION');
+    assert.deepEqual(await mobile.evaluate(()=>{const target=aviationAudit.observationTarget();return{kind:target?.kind||'seat',map:target?.map,site:target?.site,zone:aviationAudit.S.zone,seat:target?.seat,inputEpoch:target?.inputEpoch}}),{kind:'seat',map:'aviation-castle-a-v1',site:seed.site,zone:seed.zones[0].key,seat:1,inputEpoch:''});
+    assert.doesNotMatch(await mobile.locator('.phone').innerText(),/整區盤點 · 無座位/);
 
     for (const page of pages) {
       assert.equal(page.networkWrites, 0, 'the isolated walkthrough must not send data writes');
