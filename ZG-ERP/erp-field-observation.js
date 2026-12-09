@@ -17,10 +17,16 @@
                 u = [];
             }
         };
-        function epochAt(target,zone){if(!target)return '';const states=t.ErpPositionInputCore?.reduceInputs(a.seatRows||[]).current,site=target.site||t.ErpSeatCore?.reduce(a.seatRows||[]).maps.find(m=>m.id===target.map&&m.zone===zone)?.site;return states?[...states.values()].find(v=>v.start[2]===target.map&&(!site||v.start[3]===site)&&v.start[4]===zone&&Number(v.start[5])===Number(target.seat))?.epoch||'':'';}
+        const targetSeat=target=>target?.kind==='area'?'整區':Number(target?.seat);
+        const rowTarget=row=>({kind:String(row?.[4]||'').startsWith('area:')?'area':'seat',map:row?.[4],seat:String(row?.[4]||'').startsWith('area:')?'整區':Number(row?.[5])});
+        const sameTarget=(a,b)=>a?.map===b?.map&&targetSeat(a)===targetSeat(b)&&(a?.kind==='area')===(b?.kind==='area');
+        const targetLabel=target=>target?.kind==='area'?'整區':String(target?.seat)+'號座位';
+        const rowLabel=row=>String(row?.[4]||'').startsWith('area:')?'整區':String(row?.[5])+'號座位';
+        function validTarget(target,zone,site){if(target?.kind==='area'){const expected=t.ErpLocationSeed?.areaTargetForKey?.(zone);return !!expected&&expected.site===site&&expected.zone===zone&&expected.map===target.map&&expected.seat===target.seat&&target.zone===zone;}return !!target?.map&&Number.isInteger(target.seat);}
+        function epochAt(target,zone){if(!target||target.kind==='area')return '';const states=t.ErpPositionInputCore?.reduceInputs(a.seatRows||[]).current,site=target.site||t.ErpSeatCore?.reduce(a.seatRows||[]).maps.find(m=>m.id===target.map&&m.zone===zone)?.site;return states?[...states.values()].find(v=>v.start[2]===target.map&&(!site||v.start[3]===site)&&v.start[4]===zone&&Number(v.start[5])===Number(target.seat))?.epoch||'':'';}
         const allDrafts=()=>r?r.list(n(),"field-observation"):[];
         const b = () => allDrafts().filter(entry=>{const v=entry.payload.values;return (v.inputEpoch||'')===epochAt(v.seatTarget,v.zone)});
-        const visibleRows=()=>u.filter(row=>(row[15]||'')===epochAt({map:row[4],seat:Number(row[5])},row[3]));
+        const visibleRows=()=>u.filter(row=>(row[15]||'')===epochAt(rowTarget(row),row[3]));
         const g = () => {
             if (!l || !r) return false;
             if (l.autoCapture === true) return true;
@@ -42,7 +48,7 @@
             }
             try {
                 const t = s();
-                if (!t?.sessionId || !t.seatTarget) throw Error("請先開始場次並選座位。");
+                if (!t?.sessionId || !validTarget(t.seatTarget,t.zone,t.seatTarget?.site)) throw Error("請先開始場次並選擇有效位置。");
                 if(t.seatTarget.inventoryReview)throw Error("正在核對差異，請先返回繼續掃描，沒有送出。");
                 if(t.seatTarget.inventoryClosed)throw Error("此座位已定案，請先明確開新一輪，沒有送出。");
                 if(t.seatTarget.inventoryRequired)throw Error("請先開始此座位盤點或接續既有未定案紀錄。");
@@ -119,12 +125,12 @@
             }
         }
         function y(t, e, a) {
-            if ((t?.[15]||'')!==(e.inputEpoch||'') || !Array.isArray(t) || t.length < 15 || t[11] !== e.capturedAt || !Number.isFinite(Date.parse(t[12])) || !t[13] || t[14] !== "待核實" || t[0] !== e.observationId || t[1] !== e.sessionId || t[3] !== e.zone || t[4] !== e.seatTarget.map || Number(t[5]) !== e.seatTarget.seat || t[6] !== e.labelStatus || t[7] !== e.scanRaw || [ 8, 9, 10 ].some(a => String(t[a] ?? "") !== String(e[[ "serial", "model", "note" ][a - 8]] || "").trim())) throw Error("保存回讀內容與原觀察不同，保留原草稿。");
+            if ((t?.[15]||'')!==(e.inputEpoch||'') || !Array.isArray(t) || t.length < 15 || t[11] !== e.capturedAt || !Number.isFinite(Date.parse(t[12])) || !t[13] || t[14] !== "待核實" || t[0] !== e.observationId || t[1] !== e.sessionId || t[3] !== e.zone || !sameTarget(rowTarget(t),e.seatTarget) || t[6] !== e.labelStatus || t[7] !== e.scanRaw || [ 8, 9, 10 ].some(a => String(t[a] ?? "") !== String(e[[ "serial", "model", "note" ][a - 8]] || "").trim())) throw Error("保存回讀內容與原觀察不同，保留原草稿。");
             r.discard(n(), "field-observation", e.observationId);
             u = u.filter(e => e[0] !== t[0]);
             u.unshift(t);
             if (l?.observationId === e.observationId) l = null;
-            d = "已保存原座位的現場觀察，待核實，不算舊帳已盤。" + (a?.length ? " " + a.join(" ") : "");
+            d = "已保存原位置的現場觀察，待核實，不算舊帳已盤。" + (a?.length ? " " + a.join(" ") : "");
         }
         function acceptDuplicate(row, input) {
             if ((row?.[15]||'')!==(input.inputEpoch||'') || !Array.isArray(row) || row.length < 15 || !row[0] || (row[1] !== input.sessionId && !(input.inputEpoch&&a.seatRows?.some(r=>r[0]===input.inputEpoch&&r[1]==='inventory-open'))) || row[6] !== "有QR" || row[7] !== input.scanRaw || !Number.isFinite(Date.parse(row[12])) || !row[13] || row[14] !== "待核實") throw Error("重複觀察回讀不符，保留原草稿");
@@ -132,7 +138,7 @@
             u = u.filter(x => x[0] !== row[0]);
             u.unshift(row);
             if (l?.observationId === input.observationId) l = null;
-            d = "這台已在本次場次記錄於 " + row[3] + " " + row[5] + "號，不新增、不加台數，也不改原位置。";
+            d = "這台已在本次場次記錄於 " + row[3] + " " + rowLabel(row) + "，不新增、不加台數，也不改原位置。";
             o();
         }
         async function w(t) {
@@ -216,7 +222,7 @@
                 if (!response.ok || body.ok !== true || body.found !== false) throw Error("原觀察可能已保存，請先查保存結果，不轉移");
                 if (n() !== who) throw Error("帳號已切換，保留原稿");
                 const current = await joinShared(JSON.parse(JSON.stringify(old)));
-                if (n() !== who || !current?.sessionId || current.zone !== old.zone || current.seatTarget?.map !== old.seatTarget.map || current.seatTarget?.seat !== old.seatTarget.seat) throw Error("原位置核對不符，保留原稿");
+                if (n() !== who || !current?.sessionId || current.zone !== old.zone || !sameTarget(current.seatTarget,old.seatTarget)) throw Error("原位置核對不符，保留原稿");
                 const next = {
                     ...old,
                     originalSessionId: old.originalSessionId || old.sessionId,
@@ -263,13 +269,13 @@
         function pendingRow(entry){
             const v=entry.payload.values,blocked=v.state==="blocked"&&v.precheckUnsent===true;
             const label=v.state==="blocked"&&!blocked?"結果待查，勿重送":{queued:"已留本機，等待自動保存",draft:"未送出草稿",blocked:"確定未送出，需處理",sending:"送出中，待查",uncertain:"結果待查，勿重送"}[v.state]||"待查，勿重送";
-            return '<div class="small" style="margin:10px 0"><p style="margin:0 0 6px;overflow-wrap:anywhere">座位 '+e(v.seatTarget?.seat)+' · '+e(v.scanRaw||"沒有QR")+' · 場次 '+e(v.sessionId)+' · '+e(blocked?v.lastError||label:label)+'</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+(!blocked?'<button class="pill sm" data-observation-action="status" data-observation-id="'+e(entry.entity)+'"'+(c?' disabled':'')+'>查保存結果</button>':'')+'<button class="pill sm" data-observation-action="resume" data-observation-id="'+e(entry.entity)+'"'+(c?' disabled':'')+'>開啟原草稿</button>'+(blocked&&v.precheckUnsent?'<button class="pill sm" data-observation-action="retry-precheck" data-observation-id="'+e(entry.entity)+'">修復讀取後接續這筆</button>':'')+(canContinueDraft(v)?'<button class="pill sm" data-observation-action="continue-round" data-observation-id="'+e(entry.entity)+'">接續原未送草稿到目前共同盤點（不送出）</button>':'')+(v.rejectedLegacy===true&&v.state==="draft"?'<button class="pill sm" data-observation-action="migrate" data-observation-id="'+e(entry.entity)+'">以原位置接到目前共同盤點（不送出）</button>':'')+'</div></div>';
+            return '<div class="small" style="margin:10px 0"><p style="margin:0 0 6px;overflow-wrap:anywhere">'+e(targetLabel(v.seatTarget))+' · '+e(v.scanRaw||"沒有QR")+' · 場次 '+e(v.sessionId)+' · '+e(blocked?v.lastError||label:label)+'</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+(!blocked?'<button class="pill sm" data-observation-action="status" data-observation-id="'+e(entry.entity)+'"'+(c?' disabled':'')+'>查保存結果</button>':'')+'<button class="pill sm" data-observation-action="resume" data-observation-id="'+e(entry.entity)+'"'+(c?' disabled':'')+'>開啟原草稿</button>'+(blocked&&v.precheckUnsent?'<button class="pill sm" data-observation-action="retry-precheck" data-observation-id="'+e(entry.entity)+'">修復讀取後接續這筆</button>':'')+(canContinueDraft(v)?'<button class="pill sm" data-observation-action="continue-round" data-observation-id="'+e(entry.entity)+'">接續原未送草稿到目前共同盤點（不送出）</button>':'')+(v.rejectedLegacy===true&&v.state==="draft"?'<button class="pill sm" data-observation-action="migrate" data-observation-id="'+e(entry.entity)+'">以原位置接到目前共同盤點（不送出）</button>':'')+'</div></div>';
         }
         function S(t = false) {
             p();
             const a = b();
             if (t && !a.length) return "";
-            return '<section class="card field-observation">' + (t ? '<b>現場觀察草稿接續</b><p class="small">先開啟原草稿，接回原場次與座位；不自動送出。也可直接查保存結果。</p>' : '<button class="pill" data-observation-action="new"' + (c ? " disabled" : "") + '>沒有QR，記錄這台設備</button><p class="small">只記目前座位有一台設備，不用先配舊帳。每按一次新增代表另一台設備。</p>') + (d && !a.some(entry=>entry.payload.values.state==="blocked"&&entry.payload.values.precheckUnsent===true&&entry.payload.values.lastError===d) ? '<p class="warn" role="status">' + e(d) + "</p>" : "") + (l ? "<div><b>原座位 " + e(l.seatTarget.seat) + "號 · " + e(l.labelStatus) + (l.scanRaw ? " · " + e(l.scanRaw) : "") + '</b><p class="small">本筆位置固定，換座位不會移動這筆。序號、型號、備註都可留白。</p>' + [ "serial", "model", "note" ].map((t, a) => '<label class="lbl" style="display:block;margin:10px 0">' + [ "序號（選填）", "型號（選填）", "備註（選填）" ][a] + '<input class="inp" style="display:block;box-sizing:border-box;width:100%;margin-top:4px" data-observation-field="' + t + '" maxlength="' + (t === "note" ? 2e3 : 200) + '" value="' + e(l[t]) + '"' + (c || l.state === "uncertain" ? " disabled" : "") + "></label>").join("") + '<button class="pill em" data-observation-action="save"' + (c || l.state === "uncertain" ? " disabled" : "") + ">" + (c ? "正在保存" : "保存這台設備觀察") + "</button></div>" : "") + (a.length ? "<details open><summary>現場觀察待確認 " + a.length + "筆</summary>" + a.map(pendingRow).join("") + "</details>" : "") + (u.length ? '<p class="small">已核實讀回 ' + u.length + "筆現場觀察。</p>" : "") + "</section>";
+            return '<section class="card field-observation">' + (t ? '<b>現場觀察草稿接續</b><p class="small">先開啟原草稿，接回原場次與位置；不自動送出。也可直接查保存結果。</p>' : '<button class="pill" data-observation-action="new"' + (c ? " disabled" : "") + '>沒有QR，記錄這台設備</button><p class="small">只記目前位置有一台設備，不用先配舊帳。每按一次新增代表另一台設備。</p>') + (d && !a.some(entry=>entry.payload.values.state==="blocked"&&entry.payload.values.precheckUnsent===true&&entry.payload.values.lastError===d) ? '<p class="warn" role="status">' + e(d) + "</p>" : "") + (l ? "<div><b>原位置 " + e(targetLabel(l.seatTarget)) + " · " + e(l.labelStatus) + (l.scanRaw ? " · " + e(l.scanRaw) : "") + '</b><p class="small">本筆位置固定，換位置不會移動這筆。序號、型號、備註都可留白。</p>' + [ "serial", "model", "note" ].map((t, a) => '<label class="lbl" style="display:block;margin:10px 0">' + [ "序號（選填）", "型號（選填）", "備註（選填）" ][a] + '<input class="inp" style="display:block;box-sizing:border-box;width:100%;margin-top:4px" data-observation-field="' + t + '" maxlength="' + (t === "note" ? 2e3 : 200) + '" value="' + e(l[t]) + '"' + (c || l.state === "uncertain" ? " disabled" : "") + "></label>").join("") + '<button class="pill em" data-observation-action="save"' + (c || l.state === "uncertain" ? " disabled" : "") + ">" + (c ? "正在保存" : "保存這台設備觀察") + "</button></div>" : "") + (a.length ? "<details open><summary>現場觀察待確認 " + a.length + "筆</summary>" + a.map(pendingRow).join("") + "</details>" : "") + (u.length ? '<p class="small">已核實讀回 ' + u.length + "筆現場觀察。</p>" : "") + "</section>";
         }
         let T = false, E = "", R = "";
         async function O() {
@@ -295,7 +301,7 @@
             }
         }
         function A(t) {
-            return visibleRows().filter(e => (t?.seatTarget?.inputEpoch ? e[15] === t.seatTarget.inputEpoch : e[1] === t?.sessionId) && e[4] === t?.seatTarget?.map && Number(e[5]) === t?.seatTarget?.seat);
+            return visibleRows().filter(e => (t?.seatTarget?.inputEpoch ? e[15] === t.seatTarget.inputEpoch : e[1] === t?.sessionId) && sameTarget(rowTarget(e),t?.seatTarget));
         }
         function N(t = false) {
             p();
@@ -305,14 +311,14 @@
                 a = s();
             } catch {}
             const r = t ? visibleRows().filter(t => t[1] === a?.sessionId) : A(a), n = b();
-            const archived=allDrafts().filter(entry=>!b().some(active=>active.entity===entry.entity));const archiveHtml=archived.length?'<details class="card"><summary>先前輪次本機保留 '+archived.length+' 筆（不計入本輪、不重送）</summary>'+archived.map(entry=>{const v=entry.payload.values;return '<p class="small">'+e(v.seatTarget?.seat)+'號 · '+e(v.scanRaw||'沒有QR')+' · '+e(v.state==='queued'||v.state==='draft'?'尚未送出，已留原稿':'保存結果待查，保留原鍵')+'</p>'}).join('')+'</details>':'';return archiveHtml+'<section class="card"><b>' + (t ? "本次場次現場記錄 " : "原座位現場記錄 ") + r.length + '台</b><p class="small">掃碼先記在掃描當下的座位，舊帳核對留待後續。只有伺服器回讀一致才列為已保存。</p><button class="pill sm" data-observation-action="refresh"' + (T ? " disabled" : "") + ">" + (T ? "正在讀取" : "重新讀取現場記錄") + "</button>" + (E ? '<p class="warn">' + e(E) + "</p>" : "") + r.map(t => '<div class="small" style="overflow-wrap:anywhere">已保存 · ' + e(t[5]) + "號 · " + e(t[7] || "沒有QR") + " · " + e(t[14]) + "</div>").join("") + n.filter(t => t.payload.values.labelStatus === "有QR" && (t.payload.values.state !== "blocked"||t.payload.values.precheckUnsent!==true)).map(t => {
+            const archived=allDrafts().filter(entry=>!b().some(active=>active.entity===entry.entity));const archiveHtml=archived.length?'<details class="card"><summary>先前輪次本機保留 '+archived.length+' 筆（不計入本輪、不重送）</summary>'+archived.map(entry=>{const v=entry.payload.values;return '<p class="small">'+e(targetLabel(v.seatTarget))+' · '+e(v.scanRaw||'沒有QR')+' · '+e(v.state==='queued'||v.state==='draft'?'尚未送出，已留原稿':'保存結果待查，保留原鍵')+'</p>'}).join('')+'</details>':'';return archiveHtml+'<section class="card"><b>' + (t ? "本次場次現場記錄 " : "原位置現場記錄 ") + r.length + '台</b><p class="small">掃碼先記在掃描當下的位置，舊帳核對留待後續。只有伺服器回讀一致才列為已保存。</p><button class="pill sm" data-observation-action="refresh"' + (T ? " disabled" : "") + ">" + (T ? "正在讀取" : "重新讀取現場記錄") + "</button>" + (E ? '<p class="warn">' + e(E) + "</p>" : "") + r.map(t => '<div class="small" style="overflow-wrap:anywhere">已保存 · ' + e(rowLabel(t)) + " · " + e(t[7] || "沒有QR") + " · " + e(t[14]) + "</div>").join("") + n.filter(t => t.payload.values.labelStatus === "有QR" && (t.payload.values.state !== "blocked"||t.payload.values.precheckUnsent!==true)).map(t => {
                 const a = t.payload.values;
-                return '<p class="warn" style="overflow-wrap:anywhere">' + e(a.scanRaw) + " · 原座位 " + e(a.seatTarget?.seat) + "號 · " + e(a.state === "queued" ? "已留本機，等待自動保存；可繼續掃下一台" : a.state === "draft" ? "本機保留，尚未送出" : a.state === "sending" ? "正在保存，尚未確認" : a.state === "blocked" && a.precheckUnsent === true ? a.lastError : "保存結果待查，原觀察鍵保留，不重送") + (a.state === "queued" && a.lastError ? " · " + e(a.lastError) : "") + "</p>";
+                return '<p class="warn" style="overflow-wrap:anywhere">' + e(a.scanRaw) + " · 原位置 " + e(targetLabel(a.seatTarget)) + " · " + e(a.state === "queued" ? "已留本機，等待自動保存；可繼續掃下一台" : a.state === "draft" ? "本機保留，尚未送出" : a.state === "sending" ? "正在保存，尚未確認" : a.state === "blocked" && a.precheckUnsent === true ? a.lastError : "保存結果待查，原觀察鍵保留，不重送") + (a.state === "queued" && a.lastError ? " · " + e(a.lastError) : "") + "</p>";
             }).join("") + "</section>";
         }
         function j(t) {
             p();
-            const a = visibleRows().filter(e => e[4] === t.map && Number(e[5]) === t.seat);
+            const a = visibleRows().filter(e => sameTarget(rowTarget(e),t));
             return '<section class="card"><b>此位置已保存的現場觀察 ' + a.length + '筆</b><p class="small">與既有設備分開列出，待後續核實，不自動搬動既有設備。</p>' + a.map(t => '<div class="small" style="overflow-wrap:anywhere">' + e(t[7] || "沒有QR") + " · " + e(t[9] || "型號待核實") + " · " + e(t[14]) + "</div>").join("") + "</section>";
         }
         let queueTimer = null, queueRunning = false;
@@ -351,7 +357,7 @@
             try {
                 i(copy(pending[0]));
                 const restored = s();
-                if (n() !== who || restored?.sessionId !== pending[0].sessionId || restored.zone !== pending[0].zone || restored.seatTarget?.map !== pending[0].seatTarget.map || restored.seatTarget?.seat !== pending[0].seatTarget.seat) throw Error("原場次或位置無法一致核對");
+                if (n() !== who || restored?.sessionId !== pending[0].sessionId || restored.zone !== pending[0].zone || !sameTarget(restored.seatTarget,pending[0].seatTarget)) throw Error("原場次或位置無法一致核對");
                 d = "已自動接回原場次與位置，未送出筆接續保存，結果未知筆只查不重送；可繼續其他設備。";
                 o();
                 return true;
@@ -479,20 +485,20 @@
                 if (again || b().some(entry => entry.payload.values.autoCapture === true && ["queued","sending","uncertain"].includes(entry.payload.values.state))) scheduleQueue(1000);
             }
         }
-        function duplicateAt(raw,override){let ctx;try{ctx=s()}catch{}const sessionId=override?.sessionId||ctx?.sessionId,target=override?.seatTarget||ctx?.seatTarget,epoch=target?.inputEpoch||'';return b().some(({payload:{values:v}})=>v.sessionId===sessionId&&v.seatTarget?.map===target?.map&&v.seatTarget?.seat===target?.seat&&(v.inputEpoch||'')===epoch&&v.labelStatus==='有QR'&&v.scanRaw===raw)||visibleRows().some(row=>(epoch?row[15]===epoch:row[1]===sessionId)&&row[4]===target?.map&&Number(row[5])===target?.seat&&(row[15]||'')===epoch&&row[6]==='有QR'&&row[7]===raw);}
+        function duplicateAt(raw,override){let ctx;try{ctx=s()}catch{}const sessionId=override?.sessionId||ctx?.sessionId,target=override?.seatTarget||ctx?.seatTarget,epoch=target?.inputEpoch||'';return b().some(({payload:{values:v}})=>v.sessionId===sessionId&&sameTarget(v.seatTarget,target)&&(v.inputEpoch||'')===epoch&&v.labelStatus==='有QR'&&v.scanRaw===raw)||visibleRows().some(row=>(epoch?row[15]===epoch:row[1]===sessionId)&&sameTarget(rowTarget(row),target)&&(row[15]||'')===epoch&&row[6]==='有QR'&&row[7]===raw);}
         function _(raw, override) {
             p();
             const ctx = s(), who = n();
             const sessionId = override?.sessionId || ctx.sessionId;
             const target = override?.seatTarget || ctx.seatTarget;
-            if (!sessionId || !target?.map || !Number.isInteger(target.seat)) throw Error("請先選擇原場次與已保存座位，沒有送出。");
+            if (!sessionId || !validTarget(target,override?.zone||ctx.zone,target.site||ctx.site)) throw Error("請先選擇原場次與有效位置，沒有送出。");
             if(ctx.seatTarget?.inventoryReview||target.inventoryReview)throw Error("正在核對差異，請先返回繼續掃描，沒有送出。");
             if(ctx.seatTarget?.inventoryClosed||target.inventoryClosed)throw Error("此座位已定案，請先明確開新一輪，沒有送出。");
             if(ctx.seatTarget?.inventoryRequired||target.inventoryRequired)throw Error("請先開始此座位盤點或接續既有未定案紀錄，沒有送出。");
             if (!who) throw Error("登入身份尚未確認，未送出。");
-            const saved=visibleRows().find(row=>(target.inputEpoch?row[15]===target.inputEpoch:row[1]===sessionId)&&row[4]===target.map&&Number(row[5])===target.seat&&(row[15]||'')===(target.inputEpoch||'')&&row[6]==='有QR'&&row[7]===String(raw));if(saved){d='這台已掃過，不重複新增。保存狀態另外顯示。';o();return saved[0];}
+            const saved=visibleRows().find(row=>(target.inputEpoch?row[15]===target.inputEpoch:row[1]===sessionId)&&sameTarget(rowTarget(row),target)&&(row[15]||'')===(target.inputEpoch||'')&&row[6]==='有QR'&&row[7]===String(raw));if(saved){d='這台已掃過，不重複新增。保存狀態另外顯示。';o();return saved[0];}
             const value = {observationId:crypto.randomUUID(),inputEpoch:target.inputEpoch||"",sessionId,zone:override?.zone || ctx.zone,seatTarget:copy(target),labelStatus:"有QR",scanRaw:String(raw),serial:"",model:"",note:"",capturedAt:new Date().toISOString(),state:"queued",localAccount:who,autoCapture:true};
-            const prior = b().find(entry => {const v=entry.payload.values;return v.labelStatus === "有QR" && (v.inputEpoch||'')===(value.inputEpoch||'') && v.seatTarget?.map===target.map && v.seatTarget?.seat===target.seat && v.sessionId === sessionId && v.scanRaw === value.scanRaw;});
+            const prior = b().find(entry => {const v=entry.payload.values;return v.labelStatus === "有QR" && (v.inputEpoch||'')===(value.inputEpoch||'') && sameTarget(v.seatTarget,target) && v.sessionId === sessionId && v.scanRaw === value.scanRaw;});
             if (prior) {
                 d = "這筆原觀察已在本機保留，不重複新增；可以繼續掃其他設備。";
                 scheduleQueue(); o(); return prior.entity;
@@ -514,7 +520,7 @@
         async function retryPrecheckOwned(id) {
             p();const who=n(),value=b().find(entry=>entry.entity===id)?.payload.values;
             if(!value||value.state!=="blocked"||value.precheckUnsent!==true||value.localAccount!==who)return;
-            const matches=()=>{let current;try{current=s()}catch{}return n()===who&&current?.sessionId===value.sessionId&&current.zone===value.zone&&current.seatTarget?.map===value.seatTarget.map&&current.seatTarget?.seat===value.seatTarget.seat};
+            const matches=()=>{let current;try{current=s()}catch{}return n()===who&&current?.sessionId===value.sessionId&&current.zone===value.zone&&sameTarget(current.seatTarget,value.seatTarget)};
             try{
                 if(!matches())throw Error("原帳號、場次或位置未接回，沒有送出。");
                 if((value.precheckResumeAfter||0)>Date.now())throw Error("接續查核請間隔30秒，沒有送出。");
@@ -522,8 +528,10 @@
                 if(!persistCapture(who,value))throw Error("無法保留接續時間，沒有送出。");
                 const [sessions,seats]=await Promise.all([a._readFull("盤點場次"),a._readFull("座位圖")]);
                 const active=sessions.rows.filter(row=>row[0]===value.sessionId&&row[10]==="進行中"&&row[13]==="erp-shared-round-v1");
-                const maps=t.ErpSeatCore.reduce(seats.rows).maps;
-                if(active.length!==1||!maps.some(map=>map.id===value.seatTarget.map&&map.site===active[0][1]&&map.zone===value.zone&&map.seats.some(seat=>seat.number===value.seatTarget.seat)))throw Error("原場次已結束或原座位無法核實，沒有送出。");
+                const seededSeats=t.ErpLocationSeed?.mergeRows? t.ErpLocationSeed.mergeRows(seats.rows):seats.rows;
+                const maps=t.ErpSeatCore.reduce(seededSeats).maps;
+                const areaValid=value.seatTarget?.kind==='area'&&validTarget(value.seatTarget,value.zone,active[0]?.[1]);
+                if(active.length!==1||!(areaValid||maps.some(map=>map.id===value.seatTarget.map&&map.site===active[0][1]&&map.zone===value.zone&&map.seats.some(seat=>seat.number===value.seatTarget.seat))))throw Error("原場次已結束或原位置無法核實，沒有送出。");
                 const latest=b().find(entry=>entry.entity===id)?.payload.values;
                 if(!matches()||latest?.state!=="blocked"||latest.precheckUnsent!==true)return;
                 value.state="queued";value.nextAttemptAt=0;value.precheckAttempts=0;
@@ -554,7 +562,7 @@
             E = "";
         }
         return {
-            savedStamp:target=>visibleRows().filter(r=>r[4]===target.map&&Number(r[5])===Number(target.seat)).map(r=>r[0]).sort().join('|'),
+            savedStamp:target=>visibleRows().filter(r=>sameTarget(rowTarget(r),target)).map(r=>r[0]).sort().join('|'),
             positionReset:()=>{l=null;d="";},
             html: S,
             field: I,
@@ -565,7 +573,7 @@
             load: O,
             hasPending: () => c || b().length > 0,
             needsReadback: () => c || b().some(({payload:{values:v}})=>!["draft","queued"].includes(v.state)&&!(v.state==="blocked"&&v.precheckUnsent===true)),
-            recent: () => {p();let t;try{t=s()}catch{}return [...A(t).map(r=>({raw:r[7]||'沒有QR',at:r[11],state:'已讀回保存'})),...b().flatMap(({payload:{values:v}})=>v.sessionId===t?.sessionId&&v.seatTarget?.map===t?.seatTarget?.map&&v.seatTarget?.seat===t?.seatTarget?.seat?[{raw:v.scanRaw||'沒有QR',at:v.capturedAt,state:v.state==='blocked'&&v.precheckUnsent!==true?'結果待查，勿重送':{queued:'本機等待保存',sending:'保存中',uncertain:'結果待查，勿重送',draft:'未送出',blocked:'確定未送出，需修復讀取'}[v.state]||'待查'}]:[])].sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]},
+            recent: () => {p();let t;try{t=s()}catch{}return [...A(t).map(r=>({raw:r[7]||'沒有QR',at:r[11],state:'已讀回保存'})),...b().flatMap(({payload:{values:v}})=>v.sessionId===t?.sessionId&&sameTarget(v.seatTarget,t?.seatTarget)?[{raw:v.scanRaw||'沒有QR',at:v.capturedAt,state:v.state==='blocked'&&v.precheckUnsent!==true?'結果待查，勿重送':{queued:'本機等待保存',sending:'保存中',uncertain:'結果待查，勿重送',draft:'未送出',blocked:'確定未送出，需修復讀取'}[v.state]||'待查'}]:[])].sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]},
             progress: () => {p();let t;try{t=s()}catch{}const values=b().map(entry=>entry.payload.values),blocked=values.filter(v=>v.state==="blocked"&&v.precheckUnsent===true).length,queued=values.filter(v=>v.state==="queued"||v.state==="draft").length,unknown=values.length-blocked-queued;return "本位已讀回 " + A(t).length + "台 · 本機待確認 " + values.length + "筆（非整場結清）"+(values.length?"；確定未送需處理 "+blocked+"筆、未送等待保存 "+queued+"筆、送出／待查 "+unknown+"筆":"")},
             stageObservations: stageObservations,
             canCommitObservations: canCommitObservations,
