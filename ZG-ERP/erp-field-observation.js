@@ -528,7 +528,8 @@
                 if(!persistCapture(who,value))throw Error("無法保留接續時間，沒有送出。");
                 const [sessions,seats]=await Promise.all([a._readFull("盤點場次"),a._readFull("座位圖")]);
                 const active=sessions.rows.filter(row=>row[0]===value.sessionId&&row[10]==="進行中"&&row[13]==="erp-shared-round-v1");
-                const maps=t.ErpSeatCore.reduce(seats.rows).maps;
+                const seededSeats=t.ErpLocationSeed?.mergeRows? t.ErpLocationSeed.mergeRows(seats.rows):seats.rows;
+                const maps=t.ErpSeatCore.reduce(seededSeats).maps;
                 const areaValid=value.seatTarget?.kind==='area'&&validTarget(value.seatTarget,value.zone,active[0]?.[1]);
                 if(active.length!==1||!(areaValid||maps.some(map=>map.id===value.seatTarget.map&&map.site===active[0][1]&&map.zone===value.zone&&map.seats.some(seat=>seat.number===value.seatTarget.seat))))throw Error("原場次已結束或原位置無法核實，沒有送出。");
                 const latest=b().find(entry=>entry.entity===id)?.payload.values;
