@@ -1,1 +1,153 @@
-"(function (g) {\n  'use strict';\n\n  const SITE = '桃園蘆竹';\n  const CITY = '桃園';\n  const BUILDING = '航空城堡';\n  const ZONES = [\n    { code: 'A', label: '1F大門口', seatCount: 1 },\n    { code: 'B', label: '小辦公室', seatCount: 7, people: ['陳奕愷', '侯文憲', '陳世銘', '', '黃士鳴', '吳洆豪', '陳冠享'] },\n    { code: 'C', label: '大辦公室', seatCount: 32, people: { 7: '潘乙慧', 8: '陳怡安', 9: '游宗霖', 13: '鄭琇文', 15: '羅杰', 16: '歐陽碧霜' }, public: { 1: '打卡鐘' } },\n    { code: 'D', label: '大辦公室後機房', seatCount: 1 },\n    { code: 'E', label: '1F茶水間', seatCount: 1 },\n    { code: 'F', label: '菲律賓教室', seatCount: 1 },\n    { code: 'G', label: '印尼教室', seatCount: 1 },\n    { code: 'H', label: '泰國教室', seatCount: 1 },\n    { code: 'I', label: '越南教室', seatCount: 1 },\n    { code: 'J', label: '小倉庫(夾縫)', seatCount: 1 },\n    { code: 'K', label: 'B1F茶水間', seatCount: 1 },\n    { code: 'L', label: 'B2F全', seatCount: 1 },\n    { code: 'B2', label: 'B2F', seatCount: 1 },\n    { code: 'M', label: '3F(全)', seatCount: 1 },\n    { code: 'N', label: '5F(全)', seatCount: 1 },\n    { code: 'O', label: '6F(全)', seatCount: 1 },\n    { code: 'P', label: '7F(全)', seatCount: 1 },\n    { code: 'Q', label: '8F(全)', seatCount: 1 },\n    { code: 'R', label: '9F(全)', seatCount: 1 },\n    { code: 'S', label: '10F(全)', seatCount: 1 },\n    { code: 'T', label: '11F(全)', seatCount: 1 },\n    { code: 'U', label: '12F(全)', seatCount: 1 },\n    { code: 'V', label: '13F(全)', seatCount: 1 },\n  ];\n\n  const zoneKey = zone => BUILDING + ' / ' + zone.code + ' ' + zone.label;\n  const zoneLabel = zone => zone.code + ' 區 · ' + zone.label;\n  const zones = ZONES.map(zone => ({ ...zone, key: zoneKey(zone) }));\n  const areaTargets = Object.freeze(zones.filter(zone => zone.seatCount === 0).map(zone => Object.freeze({\n    kind: 'area',\n    map: 'area:aviation-castle-' + zone.code.toLowerCase() + '-v1',\n    site: SITE,\n    zone: zone.key,\n    seat: '整區',\n  })));\n  const areaTargetForKey = key => areaTargets.find(target => target.zone === key) || null;\n\n  function seatMap(zone) {\n    const cols = 2;\n    const cellW = 144;\n    const cellH = 88;\n    const gap = 12;\n    const cells = [];\n    const seats = [];\n    for (let number = 1; number <= zone.seatCount; number++) {\n      const row = Math.floor((number - 1) / cols);\n      const col = (number - 1) % cols;\n      const ref = String.fromCharCode(65 + col) + (row + 1);\n      const x = col * (cellW + gap);\n      const y = row * (cellH + gap);\n      const code = zone.code + '-' + String(number).padStart(2, '0');\n      cells.push({ ref, col: col + 1, row: row + 1, x, y, w: cellW, h: cellH, fill: '#f7faf9', ink: '#24302e', bold: true, fontSize: 16, border: { left: 'thin', right: 'thin', top: 'thin', bottom: 'thin' }, text: code });\n      seats.push({ number, code, rawLabel: code, ref, x, y, w: cellW, h: cellH, sourceText: '', sourceOccupant: '', occupant: '', nearbySource: [] });\n    }\n    return { schema: 1, sourceFilename: '航空城堡內建座位配置', sourceSheet: zone.code + '區', width: cols * (cellW + gap) - gap, height: Math.ceil(zone.seatCount / cols) * (cellH + gap) - gap, cells, seats };\n  }\n\n  const seatRows = [];\n  for (const zone of zones.filter(item => item.seatCount > 0)) {\n    const mapId = 'aviation-castle-' + zone.code.toLowerCase() + '-v1';\n    seatRows.push(['seed:' + mapId, 'map', mapId, SITE, zone.key, '', '', JSON.stringify(seatMap(zone)), '', '']);\n    for (let number = 1; number <= zone.seatCount; number++) {\n      const name = Array.isArray(zone.people) ? zone.people[number - 1] : zone.people?.[number];\n      const publicLabel = zone.public?.[number];\n      if (!name && !publicLabel) continue;\n      const id = 'seed:' + mapId + ':seat:' + String(number).padStart(2, '0');\n      const data = publicLabel\n        ? { name: publicLabel, public: true, publicLabel, previous: '' }\n        : { name, previous: '' };\n      seatRows.push([id, 'occupant', mapId, SITE, zone.key, number, '', JSON.stringify(data), '', '']);\n    }\n  }\n\n  function siteEntry() {\n    return { name: SITE, zones: zones.map(zone => zone.key) };\n  }\n\n  function mergeSite(state) {\n    if (!state || !Array.isArray(state.sites)) return state;\n    let site = state.sites.find(item => item.name === SITE);\n    if (!site) {\n      site = siteEntry();\n      state.sites.push(site);\n    } else {\n      site.zones = Array.isArray(site.zones) ? site.zones : [];\n      for (const zone of zones) if (!site.zones.includes(zone.key)) site.zones.push(zone.key);\n    }\n    return state;\n  }\n\n  function mergeRows(rows) {\n    const input = Array.isArray(rows) ? rows : [];\n    const seen = new Set();\n    const merged = [];\n    for (const row of [...seatRows, ...input]) {\n      if (!Array.isArray(row) || !row[0] || seen.has(row[0])) continue;\n      seen.add(row[0]);\n      merged.push(row);\n    }\n    return merged;\n  }\n\n  function decorate(store, rows) {\n    if (!store) return [];\n    const state = typeof store.state === 'function' ? store.state() : store.db;\n    mergeSite(state);\n    const sourceRows = Array.isArray(rows) ? rows : (store.seatRows || state?.seatRows || []);\n    store.seatRows = mergeRows(sourceRows);\n    if (state && Object.prototype.hasOwnProperty.call(state, 'seatRows')) state.seatRows = store.seatRows;\n    return store.seatRows;\n  }\n\n  function apply(store) {\n    if (!store || store.__aviationCastleSeedInstalled) return store;\n    const loadSeatMap = typeof store.loadSeatMap === 'function' ? store.loadSeatMap.bind(store) : null;\n    if (loadSeatMap) {\n      store.loadSeatMap = async (...args) => {\n        await loadSeatMap(...args);\n        decorate(store);\n        return store.seatRows;\n      };\n    }\n    for (const method of ['commitShared', 'refreshShared']) {\n      if (typeof store[method] !== 'function') continue;\n      const original = store[method].bind(store);\n      store[method] = (...args) => {\n        const result = original(...args);\n        if (result && typeof result.then === 'function') {\n          return result.then(value => {\n            decorate(store);\n            return value;\n          });\n        }\n        decorate(store);\n        return result;\n      };\n    }\n    store.__aviationCastleSeedInstalled = true;\n    decorate(store);\n    return store;\n  }\n\n  const seed = Object.freeze({ site: SITE, city: CITY, building: BUILDING, zones, areaTargets, areaTargetForKey, seatRows, zoneKey, zoneLabel, zoneForKey: key => zones.find(zone => zone.key === key) || null, isSite: site => site === SITE, mergeSite, mergeRows, decorate, siteEntry, apply });\n  g.ErpLocationSeed = seed;\n  if (typeof module !== 'undefined' && module.exports) module.exports = seed;\n})(typeof window !== 'undefined' ? window : globalThis);\n"
+(function (g) {
+  'use strict';
+
+  const SITE = '桃園蘆竹';
+  const CITY = '桃園';
+  const BUILDING = '航空城堡';
+  const ZONES = [
+    { code: 'A', label: '1F大門口', seatCount: 1 },
+    { code: 'B', label: '小辦公室', seatCount: 7, people: ['陳奕愷', '侯文憲', '陳世銘', '', '黃士鳴', '吳洆豪', '陳冠享'] },
+    { code: 'C', label: '大辦公室', seatCount: 32, people: { 7: '潘乙慧', 8: '陳怡安', 9: '游宗霖', 13: '鄭琇文', 15: '羅杰', 16: '歐陽碧霜' }, public: { 1: '打卡鐘' } },
+    { code: 'D', label: '大辦公室後機房', seatCount: 1 },
+    { code: 'E', label: '1F茶水間', seatCount: 1 },
+    { code: 'F', label: '菲律賓教室', seatCount: 1 },
+    { code: 'G', label: '印尼教室', seatCount: 1 },
+    { code: 'H', label: '泰國教室', seatCount: 1 },
+    { code: 'I', label: '越南教室', seatCount: 1 },
+    { code: 'J', label: '小倉庫(夾縫)', seatCount: 1 },
+    { code: 'K', label: 'B1F茶水間', seatCount: 1 },
+    { code: 'L', label: 'B2F全', seatCount: 1 },
+    { code: 'B2', label: 'B2F', seatCount: 1 },
+    { code: 'M', label: '3F(全)', seatCount: 1 },
+    { code: 'N', label: '5F(全)', seatCount: 1 },
+    { code: 'O', label: '6F(全)', seatCount: 1 },
+    { code: 'P', label: '7F(全)', seatCount: 1 },
+    { code: 'Q', label: '8F(全)', seatCount: 1 },
+    { code: 'R', label: '9F(全)', seatCount: 1 },
+    { code: 'S', label: '10F(全)', seatCount: 1 },
+    { code: 'T', label: '11F(全)', seatCount: 1 },
+    { code: 'U', label: '12F(全)', seatCount: 1 },
+    { code: 'V', label: '13F(全)', seatCount: 1 },
+  ];
+
+  const zoneKey = zone => BUILDING + ' / ' + zone.code + ' ' + zone.label;
+  const zoneLabel = zone => zone.code + ' 區 · ' + zone.label;
+  const zones = ZONES.map(zone => ({ ...zone, key: zoneKey(zone) }));
+  const areaTargets = Object.freeze(zones.filter(zone => zone.seatCount === 0).map(zone => Object.freeze({
+    kind: 'area',
+    map: 'area:aviation-castle-' + zone.code.toLowerCase() + '-v1',
+    site: SITE,
+    zone: zone.key,
+    seat: '整區',
+  })));
+  const areaTargetForKey = key => areaTargets.find(target => target.zone === key) || null;
+
+  function seatMap(zone) {
+    const cols = 2;
+    const cellW = 144;
+    const cellH = 88;
+    const gap = 12;
+    const cells = [];
+    const seats = [];
+    for (let number = 1; number <= zone.seatCount; number++) {
+      const row = Math.floor((number - 1) / cols);
+      const col = (number - 1) % cols;
+      const ref = String.fromCharCode(65 + col) + (row + 1);
+      const x = col * (cellW + gap);
+      const y = row * (cellH + gap);
+      const code = zone.code + '-' + String(number).padStart(2, '0');
+      cells.push({ ref, col: col + 1, row: row + 1, x, y, w: cellW, h: cellH, fill: '#f7faf9', ink: '#24302e', bold: true, fontSize: 16, border: { left: 'thin', right: 'thin', top: 'thin', bottom: 'thin' }, text: code });
+      seats.push({ number, code, rawLabel: code, ref, x, y, w: cellW, h: cellH, sourceText: '', sourceOccupant: '', occupant: '', nearbySource: [] });
+    }
+    return { schema: 1, sourceFilename: '航空城堡內建座位配置', sourceSheet: zone.code + '區', width: cols * (cellW + gap) - gap, height: Math.ceil(zone.seatCount / cols) * (cellH + gap) - gap, cells, seats };
+  }
+
+  const seatRows = [];
+  for (const zone of zones.filter(item => item.seatCount > 0)) {
+    const mapId = 'aviation-castle-' + zone.code.toLowerCase() + '-v1';
+    seatRows.push(['seed:' + mapId, 'map', mapId, SITE, zone.key, '', '', JSON.stringify(seatMap(zone)), '', '']);
+    for (let number = 1; number <= zone.seatCount; number++) {
+      const name = Array.isArray(zone.people) ? zone.people[number - 1] : zone.people?.[number];
+      const publicLabel = zone.public?.[number];
+      if (!name && !publicLabel) continue;
+      const id = 'seed:' + mapId + ':seat:' + String(number).padStart(2, '0');
+      const data = publicLabel
+        ? { name: publicLabel, public: true, publicLabel, previous: '' }
+        : { name, previous: '' };
+      seatRows.push([id, 'occupant', mapId, SITE, zone.key, number, '', JSON.stringify(data), '', '']);
+    }
+  }
+
+  function siteEntry() {
+    return { name: SITE, zones: zones.map(zone => zone.key) };
+  }
+
+  function mergeSite(state) {
+    if (!state || !Array.isArray(state.sites)) return state;
+    let site = state.sites.find(item => item.name === SITE);
+    if (!site) {
+      site = siteEntry();
+      state.sites.push(site);
+    } else {
+      site.zones = Array.isArray(site.zones) ? site.zones : [];
+      for (const zone of zones) if (!site.zones.includes(zone.key)) site.zones.push(zone.key);
+    }
+    return state;
+  }
+
+  function mergeRows(rows) {
+    const input = Array.isArray(rows) ? rows : [];
+    const seen = new Set();
+    const merged = [];
+    for (const row of [...seatRows, ...input]) {
+      if (!Array.isArray(row) || !row[0] || seen.has(row[0])) continue;
+      seen.add(row[0]);
+      merged.push(row);
+    }
+    return merged;
+  }
+
+  function decorate(store, rows) {
+    if (!store) return [];
+    const state = typeof store.state === 'function' ? store.state() : store.db;
+    mergeSite(state);
+    const sourceRows = Array.isArray(rows) ? rows : (store.seatRows || state?.seatRows || []);
+    store.seatRows = mergeRows(sourceRows);
+    if (state && Object.prototype.hasOwnProperty.call(state, 'seatRows')) state.seatRows = store.seatRows;
+    return store.seatRows;
+  }
+
+  function apply(store) {
+    if (!store || store.__aviationCastleSeedInstalled) return store;
+    const loadSeatMap = typeof store.loadSeatMap === 'function' ? store.loadSeatMap.bind(store) : null;
+    if (loadSeatMap) {
+      store.loadSeatMap = async (...args) => {
+        await loadSeatMap(...args);
+        decorate(store);
+        return store.seatRows;
+      };
+    }
+    for (const method of ['commitShared', 'refreshShared']) {
+      if (typeof store[method] !== 'function') continue;
+      const original = store[method].bind(store);
+      store[method] = (...args) => {
+        const result = original(...args);
+        if (result && typeof result.then === 'function') {
+          return result.then(value => {
+            decorate(store);
+            return value;
+          });
+        }
+        decorate(store);
+        return result;
+      };
+    }
+    store.__aviationCastleSeedInstalled = true;
+    decorate(store);
+    return store;
+  }
+
+  const seed = Object.freeze({ site: SITE, city: CITY, building: BUILDING, zones, areaTargets, areaTargetForKey, seatRows, zoneKey, zoneLabel, zoneForKey: key => zones.find(zone => zone.key === key) || null, isSite: site => site === SITE, mergeSite, mergeRows, decorate, siteEntry, apply });
+  g.ErpLocationSeed = seed;
+  if (typeof module !== 'undefined' && module.exports) module.exports = seed;
+})(typeof window !== 'undefined' ? window : globalThis);
