@@ -320,7 +320,7 @@
         function j(t) {
             p();
             const a = visibleRows().filter(e => sameTarget(rowTarget(e),t));
-            return '<section class="card"><b>此位置已保存的現場觀察 ' + a.length + '筆</b><p class="small">與既有設備分開列出，待後續核實，不自動搬動既有設備。</p>' + a.map(t => '<div class="small" style="overflow-wrap:anywhere">' + e(t[7] || "沒有QR") + " · " + e(t[9] || "型號待核實") + " · " + e(t[14]) + "</div>").join("") + "</section>";
+            return '<section class="card"><b>此位置已保存的現場觀察 ' + a.length + '筆</b><p class="small">與既有設備分開列出，待後續核實，不自動搬動既有設備。</p>' + a.map(t => '<div class="small" style="overflow-wrap:anywhere">' + e(t[7] || "沒有QR") + assetTag(t[7]) + " · " + e(t[9] || "型號待核實") + " · " + e(t[14]) + "</div>").join("") + "</section>";
         }
         let queueTimer = null, queueRunning = false;
         const copy = value => JSON.parse(JSON.stringify(value));
