@@ -27,7 +27,7 @@ test('航空城堡 bundle seed has the 22 supplied areas and does not write seed
   await st.loadSeatMap();
   assert.deepEqual(seed.zones.map(zone => `${zone.code}=${zone.label}`), [
     'A=1F大門口', 'B=小辦公室', 'C=大辦公室', 'D=大辦公室後機房', 'E=1F茶水間',
-    'F=教室', 'G=教室', 'H=教室', 'I=教室', 'J=小倉庫(夾縫)', 'K=B1F茶水間',
+    'F=菲律賓教室', 'G=印尼-1教室', 'H=印尼-2教室', 'I=越南教室', 'J=小倉庫(夾縫)', 'K=B1F茶水間',
     'L=B2F全', 'M=3F(全)', 'N=5F(全)', 'O=6F(全)', 'P=7F(全)', 'Q=8F(全)',
     'R=9F(全)', 'S=10F(全)', 'T=11F(全)', 'U=12F(全)', 'V=13F(全)',
   ]);
