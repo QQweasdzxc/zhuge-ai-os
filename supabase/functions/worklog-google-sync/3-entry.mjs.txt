@@ -1,0 +1,8 @@
+// Supabase Edge Function entry for the WorkLog Google Calendar sync worker.
+import { createWorklogSyncRuntime } from './src/modules/worklog/native/server/runtime.mjs';
+globalThis.WORKLOG_REMINDER_MINUTES = Deno.env.get('WORKLOG_REMINDER_MINUTES') || '10';
+const handler = createWorklogSyncRuntime({
+  env: Deno.env.toObject(),
+  defer: (promise) => { try { EdgeRuntime.waitUntil(promise); } catch { promise.catch(() => {}); } },
+});
+Deno.serve((request) => handler(request));
