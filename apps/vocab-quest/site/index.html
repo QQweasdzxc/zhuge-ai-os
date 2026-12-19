@@ -919,12 +919,12 @@ if(idiom){
   mission.querySelector('.entry-launch').append(start);start.textContent='開始中英配對 →';hero.after(mission);
   const studyPanel=app.querySelector('[data-action="study"]')?.closest('section');if(studyPanel)mission.before(studyPanel);
   oldTitle?.remove();
-  
+
   launch.classList.add('entry-other-modes');launch.querySelector('h2').textContent='換一種練習';const omShell=disclosure('換一種練習 · 其他模式','entry-disclosure entry-other-modes-shell');omShell.lastElementChild.append(launch);mission.after(omShell);
   if(player){const sw=player.querySelector('[data-action="switchTester"]');sw.textContent='切換玩家';const row=make('div','entry-switch');row.append(sw);mission.after(row);player.remove()}
   const links=app.querySelector('[data-action="list"]')?.closest('.actions-inline');if(links)omShell.lastElementChild.append(links);
   omShell.addEventListener('toggle',()=>{try{window.vocabVillageRepaint?.()}catch(e){}});
-  
+
  }
  new MutationObserver(()=>{if(!app.querySelector('[data-action="stage0"]'))app.classList.remove('entry-home');arrange()}).observe(app,{childList:true,subtree:true});arrange();
 }
@@ -976,7 +976,7 @@ function sync(){
  const text=player?player.name+(stat?' · '+stat:''):(window.ArchipelagoIdentity.params().get('p')?'正在載入勇者…':'試玩模式');
  if(identity.textContent!==text)identity.textContent=text;
  const raw=idiom?$('#cloudStatus')?.textContent:window.vocabPlayerBridge?.snapshot().status;
- const warning=raw&&(/⚠|失敗|無法|錯誤/.test(raw));const token=window.ArchipelagoIdentity.params().get('f');const message=warning?(!token?'目前是試玩，進度不會儲存。請從總部進入。':'暫時無法同步，請重新整理再試。') : ''; 
+ const warning=raw&&(/⚠|失敗|無法|錯誤/.test(raw));const token=window.ArchipelagoIdentity.params().get('f');const message=warning?(!token?'目前是試玩，進度不會儲存。請從總部進入。':'暫時無法同步，請重新整理再試。') : '';
  if(issue.textContent!==message)issue.textContent=message;issue.hidden=!warning;
  if(document.documentElement.classList.contains('app-resuming')){
   const connected=idiom?state?.connected:window.vocabPlayerBridge?.snapshot().connected;
