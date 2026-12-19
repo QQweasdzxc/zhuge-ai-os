@@ -37,7 +37,12 @@ class LearningDeltaTest(unittest.TestCase):
             root, bundle = self.fixture(temp)
             data = MOD.apply(root, bundle)
             for name in MOD.EXPECTED:
-                self.assertEqual(MOD.hashlib.sha256((root/name).read_bytes()).hexdigest(), data['sha256'][name])
+                if name.startswith('chengyu/'):
+                    # Chengyu HIG overlay (apps/chengyu-quest/site) wins over the pinned page.
+                    site = ROOT / 'apps/chengyu-quest/site' / pathlib.Path(name).name
+                    self.assertEqual((root/name).read_bytes(), site.read_bytes())
+                else:
+                    self.assertEqual(MOD.hashlib.sha256((root/name).read_bytes()).hexdigest(), data['sha256'][name])
             self.assertTrue((root/'map-mobile-flow-manifest.json').exists())
             with self.assertRaisesRegex(ValueError, 'Newer learning source'):
                 MOD.apply(root, bundle)
