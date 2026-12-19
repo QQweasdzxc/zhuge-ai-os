@@ -40,6 +40,13 @@ def apply(root, bundle=None):
             src = vocab_site / name
             if src.exists():
                 (root / 'vocab' / name).write_bytes(src.read_bytes())
+    # Chengyu HIG overlay: main-branch source wins over pinned/canonical chengyu page.
+    chengyu_site = pathlib.Path(__file__).resolve().parents[1] / 'apps/chengyu-quest/site'
+    if (root / 'chengyu').is_dir():
+        for name in ('index.html', 'challenge.js'):
+            src = chengyu_site / name
+            if src.exists():
+                (root / 'chengyu' / name).write_bytes(src.read_bytes())
     (root / 'map-mobile-flow-manifest.json').write_text(json.dumps({
         'release': data['release'], 'base_sha256': data['base_sha256'],
         'sha256': data['sha256'], 'preserved': data['preserved'],
