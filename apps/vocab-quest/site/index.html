@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f6ff"><title>英文單字闖關王｜V2.9.15</title><script src="./wordbank.js"></script><link rel="preconnect" href="https://ssl.gstatic.com" crossorigin><link rel="preconnect" href="https://api.dictionaryapi.dev" crossorigin>
+<html lang="zh-Hant"><head><script src="../entry-identity.js?v=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#f4f6ff"><title>英文單字闖關王｜V2.9.15</title><script src="./wordbank.js"></script><link rel="preconnect" href="https://ssl.gstatic.com" crossorigin><link rel="preconnect" href="https://api.dictionaryapi.dev" crossorigin>
 <style>
 :root{--bg:#f4f6ff;--ink:#263554;--muted:#697a94;--line:#e0e6f4;--blue:#5165d8;--blue2:#7a57d7;--white:#fff;--green:#1d8a68;--red:#ca4e66;--gold:#d4a032}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at top left,#e2edff,transparent 44%),radial-gradient(ellipse at top right,#fff0e1,transparent 40%),var(--bg);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5}button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.5;cursor:default}.shell{margin:auto;max-width:760px;padding:21px 18px 65px;min-height:100dvh}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:18px}.mark{background:#e7eafe;border-radius:13px;padding:9px}.headbtn{border:1px solid var(--line);background:white;border-radius:12px;padding:9px 13px;font-weight:700;color:var(--ink)}.hero{background:linear-gradient(120deg,#506de0,#8661d0);color:white;padding:28px 24px;border-radius:24px;box-shadow:0 14px 30px #526de133}.hero h1{font-size:clamp(28px,7vw,39px);margin:0 0 8px;line-height:1.2}.hero p{margin:0;color:#eff1ff;font-size:14px}.tag{display:inline-block;background:#ffffff2b;border-radius:99px;padding:5px 11px;font-size:12px;margin-bottom:12px}.stats,.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.stat,.mini{background:white;border:1px solid var(--line);padding:13px 7px;border-radius:16px;text-align:center}.stat b{display:block;font-size:23px}.stat small,.mini small{display:block;font-size:11px;color:var(--muted)}.panel{background:white;border-radius:23px;border:1px solid var(--line);padding:21px;margin-top:16px;box-shadow:0 9px 24px #3049680e}.panel h2{font-size:19px;margin:0 0 10px}.panel p{color:var(--muted);font-size:13px;margin:3px 0 13px}.btn{border:0;border-radius:14px;padding:13px 15px;font-weight:800;min-height:49px;display:inline-flex;align-items:center;justify-content:center;gap:7px}.wide{width:100%}.primary{color:#fff;background:var(--blue)}.secondary{background:#e9edff;color:#3a4aa2}.outline{background:white;border:1px solid var(--line);color:var(--ink)}.actions{display:grid;gap:10px;margin-top:14px}.notice{font-size:12px;color:#7b6570;background:#fff5f1;border:1px solid #f9dfd3;border-radius:12px;padding:11px 13px;margin-top:16px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.title{font-size:24px;line-height:1.3;margin:0}.progress{background:#e7ebf6;height:9px;border-radius:9px;margin:16px 0;overflow:hidden}.bar{background:linear-gradient(90deg,#6d8cec,#8365d3);height:100%;border-radius:9px;transition:width .2s}.question{background:linear-gradient(135deg,#f0f5ff,#fff);border:1px solid #e0e8ff;border-radius:21px;text-align:center;padding:26px 17px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.question h2{font-size:clamp(27px,6vw,38px);margin:0;overflow-wrap:anywhere}.question h2.sentence{font-size:clamp(19px,4.4vw,27px)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.option{min-height:75px;border:1.5px solid #dee5f3;border-radius:15px;background:white;padding:12px 8px;font-size:15px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}.option:hover{border-color:#98ace7;background:#f7f9ff}.option.good{background:#e7f8ee;border-color:#4fb68d}.option.bad{background:#fff0f1;border-color:#e69bab}.pill{border:1px solid #dce4f9;background:white;color:var(--blue);border-radius:99px;padding:8px 15px;font-size:13px;font-weight:800}.input{width:100%;border:2px solid #dfe5f5;border-radius:14px;padding:14px;font-size:22px;color:var(--ink);text-align:center;margin:15px 0 10px}.help{background:#fff6e6;border-radius:12px;padding:11px;font-size:13px;margin:8px 0;color:#86631f}.feedback{background:#eaf9f2;border:1px solid #c3e7d4;border-radius:15px;padding:14px;margin-top:15px}.feedback.wrong{background:#fff2f3;border-color:#f1d4da}.feedback strong{display:block;font-size:17px}.feedback p{margin:8px 0 0;font-size:13px;color:#4c6077}.card{width:100%;background:linear-gradient(145deg,#eef3ff,#fff);border:1px solid #dfe7fb;border-radius:24px;min-height:270px;padding:30px 15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--ink)}.card b{font-size:clamp(30px,8vw,45px)}.card .trans{font-size:23px;font-weight:800}.flex{display:flex;gap:9px;justify-content:space-between;align-items:center;margin-top:14px}.flex>.btn{flex:1}.table-row{border-bottom:1px solid #edf0f7;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.table-row:last-child{border:0}.small{font-size:12px;color:var(--muted)}.success{color:var(--green)}.danger{color:var(--red)}.trophy{font-size:56px;text-align:center}.star{color:var(--gold);font-size:24px}.center{text-align:center}button:focus-visible,input:focus-visible{outline:3px solid #89a0f2;outline-offset:2px}
@@ -54,13 +54,21 @@ html.quiz-locked,html.quiz-locked body{overflow:hidden}
 @media(max-width:750px){.quiz-stage.spell .question{min-height:88px;padding:10px 14px;gap:8px}.quiz-stage.spell .progress{margin:8px 0}.quiz-stage.spell .lives{margin:6px 0}.quiz-stage.spell .spelling-listen{margin-top:8px;padding:8px 10px}.quiz-stage.spell .spelling-listen .listen-buttons{margin:6px 0}.quiz-stage.spell .spelling-listen .listen-status{margin-top:4px}.quiz-stage.spell .input{margin:6px 0 4px;padding:10px;font-size:20px}.quiz-stage.spell .quiz-mid .flex{margin-top:8px}}
 @media(max-width:750px){.question{min-height:120px;padding:16px 12px}.option{min-height:58px}.fx-dock{height:200px}}
 @media(max-width:750px) and (max-height:560px){.question{min-height:64px;padding:8px 10px;gap:6px}.question h2{font-size:22px}.spelling-listen{margin-top:6px;padding:8px}.spelling-listen .listen-buttons{margin:6px 0}.input{padding:8px;font-size:18px;margin:8px 0 6px}.fx-dock{height:150px}.answer-fx{padding:8px 10px}.progress{margin:8px 0}.lives{margin:4px 0}}
-</style><script>var __h=new URLSearchParams(location.hash.slice(1));if(__h.get("p"))document.documentElement.classList.add("app-resuming");window.__sArrive=__h.get("s")==="settings";</script><style>html.app-resuming #playerGate,html.app-resuming #vocabPlayerGate{display:none!important}</style></head><body><main class="shell"><header class="top"><button class="brand brand-action" id="homebtn" aria-label="返回首頁"><span class="mark">🎮</span><span>單字闖關王</span></button><label class="top-picker-wrap"><span class="top-picker-label">測驗項目</span><select id="scope-picker" aria-label="選擇測驗項目"></select></label></header><div id="app" aria-live="polite"></div></main><footer class="release-footer" id="release-footer" aria-label="網站版本資訊"><span class="release-version" id="release-version">V2.9.15</span><span class="release-cloud" id="release-cloud" role="status">☁️ 檢查字庫中</span><span id="release-date">程式更新 2026/11/16 13:43</span><button id="release-check" type="button">檢查新版</button><span class="release-notice" id="release-notice" role="status" aria-live="polite"></span></footer>
+</style><script>var __h=window.ArchipelagoIdentity.params();if(__h.get("p"))document.documentElement.classList.add("app-resuming");window.__sArrive=__h.get("s")==="settings";</script><style>html.app-resuming #playerGate,html.app-resuming #vocabPlayerGate{display:none!important}</style><link rel="manifest" href="../manifest.json?v=20261117-mobile"><link rel="apple-touch-icon" sizes="180x180" href="../1-learning-icon-180-20261110.png?v=20261110"><script id="learning-mobile-gestures">
+(()=>{'use strict';for(const name of ['gesturestart','gesturechange'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script><style id="learning-mobile-viewport">
+html,body{touch-action:pan-x pan-y}
+@media(max-width:690px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),select,textarea{font-size:max(16px,1em)!important}}
+#closeExplain{white-space:nowrap}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="學習冒險島">
+<script src="../watch-tower.js?v=20261117-source206"></script></head><body><main class="shell"><header class="top"><button class="brand brand-action" id="homebtn" aria-label="返回首頁"><span class="mark">🎮</span><span>單字闖關王</span></button><label class="top-picker-wrap"><span class="top-picker-label">測驗項目</span><select id="scope-picker" aria-label="選擇測驗項目"></select></label></header><div id="app" aria-live="polite"></div></main><footer class="release-footer" id="release-footer" aria-label="網站版本資訊"><span class="release-version" id="release-version">V2.9.15</span><span class="release-cloud" id="release-cloud" role="status">☁️ 檢查字庫中</span><span id="release-date">程式更新 2026/11/16 13:43</span><button id="release-check" type="button">檢查新版</button><span class="release-notice" id="release-notice" role="status" aria-live="polite"></span></footer>
 <script>
 (function(){
 "use strict";
 /* Every published release updates this identity together with release.json.
    All data remains in Supabase; this is only the frontend version stamp. */
-var PAGE_RELEASE={version:"2.9.16",build:"20261219-week-review-1",updatedLabel:"2026/12/19 16:45"};
+var PAGE_RELEASE={version:"2.9.15",build:"20261116-sentence-audio-1",updatedLabel:"2026/11/16 13:43"};
 var latestRelease=null;
 function updateReleaseNotice(message,hasUpdate){
  var node=document.getElementById("release-notice");
@@ -140,7 +148,7 @@ function customPool(){var seen={},out=[];customUnits().forEach(function(u){u.ind
 function currentPool(){if(s.scope===-2)return customPool();return s.scope<0?allIndices():wordUnits[Math.min(s.scope,wordUnits.length-1)].indices.slice()}
 function weekLabel(u){if(!u.week)return "週次待設定";var w=String(u.week).trim();return w.indexOf("週")>=0?w:(/^\d+$/.test(w)?"第 "+w+" 週":w)}
 function seriesList(){return Array.from(new Set(wordUnits.map(function(u){return u.category||"一般單字"})))}
-function scopeName(){if(s.scope===-2){var us=customUnits();if(!us.length)return "指定週次總複習（尚未勾選週次）";var multi=seriesList().length>1&&new Set(us.map(function(u){return u.category})).size>1;var labels=us.map(function(u){return (multi?u.category+" ":"")+weekLabel(u)});var shown=labels.slice(0,6).join("、")+(labels.length>6?"…等 "+labels.length+" 週":"");return ("指定週次總複習｜"+shown).slice(0,190)}if(s.scope<0)return "全部單字總複習";var u=wordUnits[Math.min(s.scope,wordUnits.length-1)];return u.category+"｜"+weekLabel(u)+"｜"+u.title}
+function scopeName(){if(s.scope===-2){var us=customUnits();if(!us.length)return "指定週次總複習（尚未勾選週次）";var multi=seriesList().length>1&&new Set(us.map(function(u){return u.category})).size>1;var labels=us.map(function(u){return (multi?u.category+" ":"")+weekLabel(u)});var shown=labels.slice(0,6).join("、")+(labels.length>6?"…等 "+labels.length+" 週":"");return ("指定週次總複習｜"+shown).slice(0,190)}if(s.scope<0)return "全部單字總複習";var u=wordUnits[Math.min(s.scope,wordUnits.length-1)];return [u.category,weekLabel(u),u.title].map(function(x){return String(x||"").trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i}).join("｜")}
 function chooseWeek(i){if(i<0||!wordUnits[i])return;s.scope=i;s.lastScope=i;s.selectedCategory=wordUnits[i].category;render()}
 function chooseSeries(i){var series=seriesList();if(i<0||i>=series.length)return;s.selectedCategory=series[i];var idx=wordUnits.findIndex(function(u){return u.category===s.selectedCategory});chooseWeek(idx)}
 function shuffled(source){var a=source.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v}return a}
@@ -295,7 +303,7 @@ function syncCloudIndicator(){
  }
 }
 
-function familyToken(){try{return new URLSearchParams((window.location.hash||"").replace(/^#/,"")).get("f")||""}catch(e){return ""}}
+function familyToken(){try{return window.ArchipelagoIdentity.params().get("f")||""}catch(e){return ""}}
 async function cloudCall(action,body){
  if(!familyCloud.token)throw new Error("未使用家庭專用網址");
  var res=await fetch(familyEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({token:familyCloud.token,action:action},body||{})),cache:"no-store"});
@@ -816,7 +824,7 @@ document.getElementById("scope-picker").addEventListener("change",function(e){
 window.learningDailyHost={isHome:()=>s.view==='home',previewComplete:()=>['study','studyCN'].includes(s.view)&&s.card===s.cardOrder.length-1,scopeText:()=>scopeName()+' · '+currentPool().length+' 個單字',saveError:t=>{familyCloud.saving=t}};
 render();initFamilyCloud();warmAudio();
 })();
-</script><script src="./player-picker.js?v=2.7.1"></script><script src="./progress.js?v=2.6.1"></script><script src="./role-portraits.js?v=1.0.1"></script><script src="./role-portraits-v2.js?v=1.2.0"></script><script src="./archipelago.js?v=1.2.3"></script><script src="./pixel-rpg.js?v=1.0.0"></script><style id="island-entry-20261110">/* Entry design is scoped away from questions, results, exams and player gates. */
+</script><script src="./player-picker.js?v=2.7.1-device1"></script><script src="./progress.js?v=2.6.1"></script><script src="./role-portraits.js?v=1.0.1"></script><script src="./role-portraits-v2.js?v=1.2.0"></script><script src="./archipelago.js?v=1.2.3-device1"></script><script src="./pixel-rpg.js?v=1.0.0"></script><style id="island-entry-20261110">/* Entry design is scoped away from questions, results, exams and player gates. */
 html:not(.entry-playing) body{background:#101d36!important}
 html:not(.entry-playing) .shell{max-width:860px;padding:16px 18px 38px!important}
 .top,.topbar{gap:10px!important;flex-wrap:nowrap!important;margin-bottom:14px!important}
@@ -874,7 +882,7 @@ function syncProfile(){
 }
 if(universal)new MutationObserver(syncProfile).observe(universal,{childList:true,subtree:true,attributes:true});syncProfile();
 function disclosure(title,cls=''){return make('details','entry-disclosure '+cls,'<summary>'+title+'<span>⌄</span></summary><div class="entry-disclosure-body"></div>')}
-function banner(){return make('div','entry-banner '+(idiom?'idiom':'english'),'<div><small>學習冒險群島 / '+(idiom?'成語探索':'英文魔法學院')+'</small><h1>'+(idiom?'成語島':'英文島')+'</h1><p>'+(idiom?'用智慧，走進下一個故事。':'把每一個單字，變成你的魔法。')+'</p></div>')}
+function banner(){return make('div','entry-banner '+(idiom?'idiom':'english'),'<div><small>學習冒險群島 / '+(idiom?'成語探索':'英文魔法學院')+'</small><h1>'+(idiom?'字裡乾坤':'英文島')+'</h1><p>'+(idiom?'用智慧，走進下一個故事。':'把每一個單字，變成你的魔法。')+'</p></div>')}
 if(idiom){
  const home=$('#screen-home');home.classList.add('entry-home');
  const oldHero=$('.hero-grid');oldHero.remove();
@@ -921,7 +929,7 @@ if(idiom){
  new MutationObserver(()=>{if(!app.querySelector('[data-action="stage0"]'))app.classList.remove('entry-home');arrange()}).observe(app,{childList:true,subtree:true});arrange();
 }
 })();
-</script><script>document.querySelector(".pixel-return")?.addEventListener("click",function(){this.href="https://learning-archipelago-family.onrender.com/"+location.hash;});(function(){const w=document.querySelector("#screen-home")?"chengyu":"vocab";const s=w==="chengyu"?window.chengyuProgressState?.():window.vocabProgressState?.();if(s?.selectedId)window.adventureProfileRefresh?.(w,s.selectedId);})();</script><style>
+</script><script>document.querySelector(".pixel-return")?.addEventListener("click",function(){this.href="https://qqweasdzxc.github.io/zhuge-ai-os/learning/"+location.hash;});(function(){const w=document.querySelector("#screen-home")?"chengyu":"vocab";const s=w==="chengyu"?window.chengyuProgressState?.():window.vocabProgressState?.();if(s?.selectedId)window.adventureProfileRefresh?.(w,s.selectedId);})();</script><style>
 /* Persistent app workspace, not a new website landing page. */
 .entry-banner{display:none!important}.app-location{color:#c9d6ed;font-size:13px;font-weight:700;margin-left:auto;white-space:nowrap}.app-gear{border:1px solid #526582;background:#1c3050;color:#f2f5ff;border-radius:11px;width:44px;height:44px;cursor:pointer;font-size:21px}.top .brand[hidden],.topbar #homeBtn[hidden]{display:none!important}.top-actions:has(#homeBtn[hidden]){display:none!important}.entry-playing #appSettingsBtn{display:none}.entry-playing .app-location{display:none}
 .app-identity{font-size:12px!important;color:#70718a!important;margin:0 0 16px!important;font-weight:700;line-height:1.6}.entry-mission{margin-top:10px}.entry-mission h2{margin-bottom:7px!important}.entry-mission .entry-kicker{font-size:12px}.entry-home>.entry-tools{display:none}.app-library{width:100%;min-height:48px;border:1px solid #59718f;border-radius:12px;background:#1c3050;color:#edf4ff;font:inherit;font-size:14px;font-weight:700;margin:4px 0 8px;cursor:pointer}.entry-map .adventure-head{display:none}.entry-map .adventure-stages{margin-top:0}.app-sync-issue{color:#ffdfae;background:#593f2b;border:1px solid #9b7449;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin-bottom:12px}.app-sync-issue[hidden]{display:none!important}
@@ -940,17 +948,17 @@ html:not(.entry-playing) #homebtn{display:none!important}html.entry-playing #hom
 'use strict';
 const $=s=>document.querySelector(s),idiom=!!$('#screen-home'),root=$(idiom?'#screen-home':'#app');
 const header=$(idiom?'.topbar':'.top'),profile=$('.entry-profile'),release=$('.entry-shell-home:has(.entry-release)'),footer=$('.footer');
-const nav=$('.pixel-return');nav.textContent='‹ 總部';
+const nav=$('.pixel-return');nav.textContent='‹ 返回群島';nav.setAttribute('aria-label','返回學習群島');
 const brand=header.querySelector('.brand');if(brand&&idiom)brand.hidden=true;
 if(idiom)$('#homeBtn').hidden=true;else $('#homebtn').textContent='返回學習';
-const place=document.createElement('span');place.className='app-location';place.textContent=idiom?'成語練習':'英文練習';header.append(place);
+const place=document.createElement('span');place.className='app-location';place.textContent=idiom?'成語練習':'天文島 · 英文練習';header.append(place);
 const gear=document.createElement('button');gear.type='button';gear.id='appSettingsBtn';gear.className='app-gear';gear.textContent='⚙';gear.setAttribute('aria-label','開啟設定');header.append(gear);
 const identity=document.createElement('p');identity.className='app-identity';identity.setAttribute('role','status');
 const issue=document.createElement('div');issue.className='app-sync-issue';issue.setAttribute('role','status');issue.hidden=true;
 let page=null,homeScroll=0,parentView=false;
 document.addEventListener('click',e=>{if(!idiom&&e.target.closest('[data-action="report"]'))parentView=true;if(e.target.closest('#homebtn,[data-action="home"],[data-action="stage0"],[data-action="stage1"],[data-action="stage2"],[data-action="start"]'))parentView=false},true);
 function arrangeParent(){if(idiom||!parentView||root.querySelector('.entry-mission'))return;const h=root.querySelector('h1'),last=root.lastElementChild;if(!h||!last)return;h.textContent='家長學習紀錄';for(const e of root.children)e.hidden=e!==h&&e!==last;last.querySelector('h2').textContent='雲端闖關紀錄';}
-function close(){document.documentElement.classList.remove('app-settings-open');if(page)page.hidden=true;gear.hidden=false;place.textContent=idiom?'成語練習':'英文練習';window.scrollTo(0,homeScroll)}
+function close(){document.documentElement.classList.remove('app-settings-open');if(page)page.hidden=true;gear.hidden=false;place.textContent=idiom?'成語練習':'天文島 · 英文練習';window.scrollTo(0,homeScroll)}
 function open(){if(!page)return;homeScroll=scrollY;page.hidden=false;profile.hidden=false;document.documentElement.classList.add('app-settings-open');place.textContent='';gear.hidden=true;window.scrollTo(0,0);page.querySelector('button')?.focus()}
 gear.addEventListener('click',open);
 /* Arrival intent (s=settings): kept once, consumed by the app lifecycle when the settings element exists and player state has settled (app-resuming cleared); a real navigate-away or close gesture cancels it; consumed once and never forced open again. */
@@ -964,11 +972,11 @@ function section(title){const e=document.createElement('section');e.className='a
 function settings(){const e=document.createElement('section');e.className='app-settings';e.hidden=true;e.setAttribute('aria-label','設定');e.innerHTML='<button class="app-back" type="button">‹ 返回學習</button><h1>設定</h1>';e.firstElementChild.addEventListener('click',close);return e}
 function sync(){
  const state=idiom?window.chengyuProgressState?.():window.vocabProgressState?.();const player=state?.learners.find(x=>x.id===state.selectedId);
- const stat=player?'本島 '+(Number(player.xp)||0)+' XP':'';
- const text=player?player.name+(stat?' · '+stat:''):(new URLSearchParams(location.hash.slice(1)).get('p')?'正在載入勇者…':'試玩模式');
+ const stat=player?(idiom?'字裡乾坤':'英文練習')+' '+(Number(player.xp)||0)+' XP':'';
+ const text=player?player.name+(stat?' · '+stat:''):(window.ArchipelagoIdentity.params().get('p')?'正在載入勇者…':'試玩模式');
  if(identity.textContent!==text)identity.textContent=text;
  const raw=idiom?$('#cloudStatus')?.textContent:window.vocabPlayerBridge?.snapshot().status;
- const warning=raw&&(/⚠|失敗|無法|錯誤/.test(raw));const token=new URLSearchParams(location.hash.slice(1)).get('f');const message=warning?(!token?'目前是試玩，進度不會儲存。請從總部進入。':'暫時無法同步，請重新整理再試。') : ''; 
+ const warning=raw&&(/⚠|失敗|無法|錯誤/.test(raw));const token=window.ArchipelagoIdentity.params().get('f');const message=warning?(!token?'目前是試玩，進度不會儲存。請從總部進入。':'暫時無法同步，請重新整理再試。') : ''; 
  if(issue.textContent!==message)issue.textContent=message;issue.hidden=!warning;
  if(document.documentElement.classList.contains('app-resuming')){
   const connected=idiom?state?.connected:window.vocabPlayerBridge?.snapshot().connected;
@@ -1005,7 +1013,7 @@ function arrange(){
  page.append(who,sound,manage,data);root.append(page);if(keepSettings){page.hidden=false;profile.hidden=false;gear.hidden=true;place.textContent='';}
  page.addEventListener('click',e=>{if(e.target.closest('#cloudReport,#cloudSwitch,[data-action="report"],[data-action="switchTester"]'))close()});
  const mission=root.querySelector('.entry-mission');mission.prepend(identity);mission.before(issue);const scope=mission.querySelector('.entry-scope');if(scope)scope.textContent=scope.textContent.replace(/(\d+\s*個單字)(?:\s*[·｜|]\s*\1)+/g,'$1');
- mission.querySelector('.entry-kicker').textContent=idiom?'繼續你的冒險':'今天的練習';
+ mission.querySelector('.entry-kicker').textContent=idiom?'繼續你的冒險':(window.vocabPlayerBridge?.snapshot().connected?'家庭教材練習':'試玩示範教材');
  mission.querySelector('.entry-launch button').textContent=idiom?'開始這一關 →':'開始練習 →';
  sync();
 }
@@ -1047,7 +1055,7 @@ const labels={vocab:{meaning:'單項練習｜中英配對',spelling:'單項練�
 let active='',plan=null,loading=false,last=0,manual='',previewSaving=false;
 function state(){if(hub)return host.state();return world==='vocab'?window.vocabProgressState?.():window.chengyuProgressState?.()}
 function identity(){const st=state();return st?.selectedId||''}
-function tokenValue(){return new URLSearchParams(location.hash.slice(1)).get('f')||''}
+function tokenValue(){return window.ArchipelagoIdentity.params().get('f')||''}
 async function request(action,args={},id=identity()){
  if(!id||!tokenValue())throw Error('請先選擇勇者');
  const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,action,world,learnerId:id,token:tokenValue()}),cache:'no-store'});
@@ -1092,7 +1100,7 @@ window.learningCollection={refresh:()=>{++col.epoch;col.loading='';col.loaded=fa
 function row(world,mode,done,preview){
  const a=document.createElement('a');a.className='quest-mini-row'+(done?' done':'');a.href=host.childLink(world)+'&t='+(preview?'preview':mode);a.dataset.dailyPart=world+':'+mode;
  const icon=document.createElement('span');icon.className='qmr-icon';icon.textContent=done?'✓':world==='vocab'?'英':'成';
- const text=document.createElement('span');text.className='qmr-text';const strong=document.createElement('strong');strong.textContent=world==='vocab'?'英文島':'成語島';text.append(strong,document.createTextNode(' · '+labels[world][mode]));
+ const text=document.createElement('span');text.className='qmr-text';const strong=document.createElement('strong');strong.textContent=world==='vocab'?'英文島':'字裡乾坤';text.append(strong,document.createTextNode(' · '+labels[world][mode]));
  const hint=document.createElement('small');hint.style.cssText='display:block;font-size:11px;line-height:1.5;margin-top:5px';hint.textContent=done?'已完成':preview?'翻到最後一張，按「預習完成，去挑戰」':'完成這個模式的一回合，進度儲存後打勾';text.append(hint);
  const go=document.createElement('span');go.className='qmr-go';go.textContent=done?'✓':'›';a.append(icon,text,go);return a;
 }
@@ -1110,7 +1118,7 @@ function renderHub(){
 }
 function renderIsland(){
  if(hub||!plan)return;const task=own();if(!task)return;
- const arrival=new URLSearchParams(location.hash.slice(1)).get('t');
+ const arrival=window.ArchipelagoIdentity.params().get('t');
  if(world==='chengyu'){
   if(document.querySelector('#screen-game.active'))return;
   const mode=arrival&&labels.chengyu[arrival]?arrival:task.mode;
@@ -1143,7 +1151,7 @@ if(hub){
   if(!e.target.closest('[data-study-exit]')||previewSaving)return;
   if(!host?.previewComplete())return;
   const id=identity();previewSaving=true;
-  try{await request('completePreview',{previewComplete:true},id);const hash=new URLSearchParams(location.hash.slice(1));if(hash.get('t')==='preview'){hash.delete('t');history.replaceState(null,'','#'+hash.toString());}await refresh(true);renderIsland();}catch(e){host.saveError('⚠️ 預習完成尚未同步，請重新開啟單字卡後再按一次');}finally{previewSaving=false;}
+  try{await request('completePreview',{previewComplete:true},id);const hash=window.ArchipelagoIdentity.params();if(hash.get('t')==='preview'){hash.delete('t');window.ArchipelagoIdentity.replaceState(null,'','#'+hash.toString());}await refresh(true);renderIsland();}catch(e){host.saveError('⚠️ 預習完成尚未同步，請重新開啟單字卡後再按一次');}finally{previewSaving=false;}
  },true);
  window.learningRoundReward=async function(attemptId,element,id){
   const box=document.createElement('p');box.className='round-coin-status';box.setAttribute('role','status');box.textContent='正在確認本回合金幣…';box.style.cssText='padding:12px 14px;background:#fff6cf;color:#473718;border-radius:12px;line-height:1.6;font-weight:700';element?.prepend(box);
@@ -1163,7 +1171,7 @@ const world=document.querySelector('#adventureArea')?'chengyu':'vocab',api='http
 let identity='',data=null,busy=false,last=0,exam=null,answers=[],examWho='',working=false,examStage=0;
 const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function id(){return(world==='chengyu'?window.chengyuProgressState?.():window.vocabProgressState?.())?.selectedId||''}
-async function req(action,args={},who=id()){const token=new URLSearchParams(location.hash.slice(1)).get('f');if(!who||!token)throw Error('請先選擇勇者');const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,world,action,learnerId:who,token})});const d=await r.json();if(!r.ok||d.ok===false)throw Error(d.error||'暫時無法同步');return d}
+async function req(action,args={},who=id()){const token=window.ArchipelagoIdentity.params().get('f');if(!who||!token)throw Error('請先選擇勇者');const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,world,action,learnerId:who,token})});const d=await r.json();if(!r.ok||d.ok===false)throw Error(d.error||'暫時無法同步');return d}
 const style=document.createElement('style');style.textContent='.village-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.village-head h2{margin:0 0 6px}.village-head .village-help{margin:0 0 6px}.village-panel{margin:12px 0;padding:10px 14px;border:1px solid #69789a;border-radius:16px;background:#edf1fd;color:#243752;line-height:1.65}.village-panel h2{font-size:20px;margin:0 0 8px}.village-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}@media(max-width:680px){.village-grid{grid-template-columns:minmax(0,1fr)}}.village-tile{padding:10px;border:1px solid #b9c6e0;border-radius:10px;background:#fff;color:#243752;font:inherit;text-align:left;min-height:72px}.village-tile small{display:block;font-size:12px}.village-panel button{cursor:pointer}.village-panel button:disabled{cursor:default;opacity:.55}.village-rule{font-size:12px;margin:6px 0}.village-card{display:flex;align-items:center;gap:10px;min-height:82px}.village-card .village-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.village-card .village-side{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:none}.village-card strong{font-size:15px}.village-stars{font-size:15px;letter-spacing:2px;color:#e8a93c;white-space:nowrap;line-height:1.2}.village-stars-off{color:#c9cfdd}.village-state{font-size:12px;font-weight:800;color:#3563d9}.village-pass-mark{color:#1a9e4b;font-size:15px;font-weight:900;white-space:nowrap}.village-badge{display:inline-block;background:#2e9e5b;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:900;margin-left:4px}.village-locked{opacity:.62}.village-pass{border-color:#2e9e5b;background:#f2fbf5}.village-final{background:#fffbe8;border-color:#d9b45a}.village-exam-go{width:68px;min-height:56px;border:0;border-radius:12px;padding:8px 6px;background:#0f7d8c;color:#fff;font:inherit;font-size:13px;font-weight:800;line-height:1.3;text-align:center;cursor:pointer}.village-exam-go:hover{background:#0b6572}.village-retake{background:none;border:0;color:#8a94a9;font:inherit;font-size:11px;font-weight:700;text-decoration:underline;padding:0;cursor:pointer}.village-retake:hover{color:#3563d9}.village-help{margin:8px 0 4px;font-size:12px}.village-help summary{cursor:pointer;font-weight:700;color:#3563d9}.village-help p{margin:6px 0}.village-cell{display:contents}.village-cell.vp-hide{display:none}.village-pager[hidden]{display:none}.village-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0;position:sticky;bottom:4px;background:#edf1fd;padding:4px;z-index:6;border-radius:10px}.village-pager button{border:1px solid #9baaca;background:#fff;border-radius:9px;padding:8px 14px;font:inherit;font-size:12px;font-weight:700;color:#243752;cursor:pointer}.village-pager button:disabled{opacity:.45;cursor:default}.village-pager span{font-size:12px;color:#7a88a8;font-weight:700}.village-review{margin:8px 0;font-size:13px}.village-review summary{cursor:pointer;font-weight:700}.village-exam{position:fixed;inset:0;background:#111c37ed;z-index:11000;padding:20px 12px;overflow:auto}.village-exam[hidden]{display:none}.village-exam>section{max-width:540px;margin:auto;background:white;padding:20px;border-radius:18px;color:#243752;line-height:1.7}.village-exam button{display:block;width:100%;margin:10px 0;padding:12px;border:1px solid #9baaca;border-radius:10px;background:#f2f4ff;color:#243752;font:inherit;text-align:left}.village-exam h2{font-size:23px}.village-exam p{overflow-wrap:anywhere}';document.head.append(style);
 const modal=document.createElement('div');modal.className='village-exam';modal.hidden=true;modal.innerHTML='<section role="dialog" aria-modal="true" aria-label="出村大考驗"></section>';document.body.append(modal);
 function panel(){const home=document.querySelector(world==='chengyu'?'#screen-home':'#app');if(!home)return null;let p=document.getElementById('villagePanel');if(p&&world==='vocab'&&!home.contains(p))p=null;if(!p){p=document.createElement('section');p.id='villagePanel';p.className='village-panel';const at=world==='chengyu'?document.getElementById('adventureArea'):home.querySelector('.entry-mission');if(at)at.insertAdjacentElement(world==='vocab'?'beforebegin':'afterend',p);else home.insertAdjacentElement('afterbegin',p)}return p}
@@ -1199,7 +1207,7 @@ const b0=pg.querySelector('[data-vpage="-1"]'),b1=pg.querySelector('[data-vpage=
 if(b0.disabled!==d0)b0.disabled=d0;if(b1.disabled!==d1)b1.disabled=d1}};
 apply()}
 function paint(){if(!isHome())return;const p=panel();if(!p)return;const who=id();
-let html='<div class="village-head"><h2>新手村集星 '+(data&&who===identity?data.total:0)+' / 21</h2><details class="village-help"><summary>集星與測驗說明</summary><p>第1星：過關（至少5題、80%）。第2星：同關3個詞各答對兩種角度。第3星：另一天再過關。新賽季從第一關開始，舊紀錄與金幣保留。</p><p>每關先混合練習，再做本關總結測驗；達90%開下一關，三星另記學習進度。七關都混合意思、拼字與句子，使用目前教材；原三種練習仍保留。</p><p>出村大考驗：集滿21星開放，90分通過。</p></details></div>';
+let html='<div class="village-head"><h2>英文練習集星 '+(data&&who===identity?data.total:0)+' / 21</h2><details class="village-help"><summary>集星與測驗說明</summary><p>第1星：過關（至少5題、80%）。第2星：同關3個詞各答對兩種角度。第3星：另一天再過關。新賽季從第一關開始，舊紀錄與金幣保留。</p><p>每關先混合練習，再做本關總結測驗；達90%開下一關，三星另記學習進度。七關都混合意思、拼字與句子，使用目前教材；原三種練習仍保留。</p><p>出村大考驗：集滿21星開放，90分通過。</p></details></div>';
 if(!who)html+='<p>選擇勇者後，從這次更新開始集星。</p>';
 else if(!data)html+='<p role="status">正在同步星星…</p>';
 else{

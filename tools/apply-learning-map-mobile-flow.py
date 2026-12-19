@@ -33,6 +33,10 @@ def apply(root, bundle=None):
     # Every input and digest is checked before the first write.
     for target, payload in prepared:
         target.write_bytes(payload)
+    # Vocab week-review overlay: main-branch source wins over pinned/canonical vocab page.
+    vocab_src = pathlib.Path(__file__).resolve().parents[1] / 'apps/vocab-quest/site/index.html'
+    if vocab_src.exists() and (root / 'vocab').is_dir():
+        (root / 'vocab/index.html').write_bytes(vocab_src.read_bytes())
     (root / 'map-mobile-flow-manifest.json').write_text(json.dumps({
         'release': data['release'], 'base_sha256': data['base_sha256'],
         'sha256': data['sha256'], 'preserved': data['preserved'],
